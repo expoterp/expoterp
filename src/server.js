@@ -14,6 +14,16 @@ if (config.demoMode && db.prepare('SELECT COUNT(*) n FROM jobs').get().n === 0) 
   });
   if (r.status !== 0) console.error('Demo seed failed');
 }
+// The owner's account comes from ADMIN_EMAIL / ADMIN_PASSWORD, so a fresh database (e.g. after a
+// restart on free hosting) always has the owner login back.
+if (process.env.ADMIN_EMAIL && String(process.env.ADMIN_PASSWORD || '').length >= 10) {
+  const email = process.env.ADMIN_EMAIL.trim().toLowerCase();
+  const exists = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+  if (!exists) {
+    db.prepare("INSERT INTO users (email, password_hash, role, name, lang) VALUES (?, ?, 'admin', 'Owner', ?)")
+      .run(email, require('./auth').hashPassword(process.env.ADMIN_PASSWORD), config.defaultLang);
+  }
+}
 // Remove expired sessions at startup and once a day.
 const purge = () => db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(new Date().toISOString());
 purge();

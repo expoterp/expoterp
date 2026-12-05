@@ -43,6 +43,9 @@ module.exports = {
   // Automatic publishing, no manual review: what the robots may do on their own.
   autoIngestHours: Number(process.env.AUTO_INGEST_HOURS ?? (process.env.NODE_ENV === 'test' ? 0 : 6)),
   autoTrustEmployers: process.env.AUTO_TRUST_EMPLOYERS === '1',
+  // SIGNUPS=off: a pure job-ads board. No public accounts, so no personal data is collected from
+  // visitors; people apply directly by phone, email or link. Only the owner signs in (/login).
+  signups: process.env.SIGNUPS !== 'off',
   reportHideThreshold: Number(process.env.REPORT_HIDE_THRESHOLD) || 3,
   rtlLanguages: ['ar'],
 };

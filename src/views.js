@@ -77,7 +77,7 @@ ${head || ''}
     </a>
     <nav aria-label="Main" class="main-nav">
       <a href="/jobs">${t('nav_jobs')}</a>
-      ${!user || user.role === 'employer' ? html`<a href="/employers">${t('nav_employers')}</a>` : ''}
+      ${config.signups && (!user || user.role === 'employer') ? html`<a href="/employers">${t('nav_employers')}</a>` : ''}
       ${user ? html`
         <a href="/dashboard">${t('nav_dashboard')}</a>
         ${user.role === 'seeker' ? html`<a href="/profile">${t('nav_profile')}</a>` : ''}
@@ -85,10 +85,10 @@ ${head || ''}
         <a href="/account">${t('nav_account')}</a>
         ${user.role === 'admin' ? html`<a href="/admin">${t('admin')}</a> <a href="/admin/ads">${t('ads_t')}</a>` : ''}
         <form method="post" action="/logout" class="inline">${csrfField(ctx)}<button class="linklike">${t('nav_logout')}</button></form>
-      ` : html`
+      ` : config.signups ? html`
         <a href="/login">${t('nav_login')}</a>
         <a class="btn btn-small" href="/register">${t('nav_register')}</a>
-      `}
+      ` : ''}
     </nav>
   </div>
   <div class="wrap toolbar">
@@ -186,8 +186,9 @@ function home(ctx, { stats, featured, latest }) {
       </div>
     </section>
     <section class="cta">
-      <h2>${t('emp_cta_t')}</h2><p>${t('emp_cta')}</p>
-      <a class="btn" href="/register?role=employer">${t('nav_post')}</a>
+      ${config.signups ? html`<h2>${t('emp_cta_t')}</h2><p>${t('emp_cta')}</p>
+      <a class="btn" href="/register?role=employer">${t('nav_post')}</a>`
+      : html`<h2>${t('adv_t')}</h2><p>${t('adv')} <a href="mailto:${config.brand.supportEmail}">${config.brand.supportEmail}</a></p>`}
     </section>`,
   });
 }
@@ -205,7 +206,7 @@ function jobList(ctx, { jobs, total, page, pages, q }) {
       ${ctx.user?.role === 'seeker' ? html`<form method="post" action="/alerts" class="inline">${csrfField(ctx)}
         ${Object.entries(q).map(([k, val]) => html`<input type="hidden" name="${k}" value="${val}">`)}
         <button class="btn btn-secondary btn-small">🔔 ${t('alert_create')}</button></form>`
-        : !ctx.user ? html`<a class="btn btn-secondary btn-small" href="/register">🔔 ${t('alert_create')}</a>` : ''}
+        : !ctx.user && config.signups ? html`<a class="btn btn-secondary btn-small" href="/register">🔔 ${t('alert_create')}</a>` : ''}
     </div>
     ${jobs.length ? html`<div class="list">${jobs.map((j) => jobCard(ctx, j))}</div>` : html`<p>${t('no_results')}</p>`}
     ${pages > 1 ? html`<nav class="pager" aria-label="Pagination">
@@ -350,7 +351,7 @@ function login(ctx, { error, next, email }) {
       <button class="btn">${t('login_btn')}</button>
     </form>
     <p><a href="/forgot">${t('forgot')}</a></p>
-    <p>${t('no_account')} <a href="/register">${t('nav_register')}</a></p>
+    ${config.signups ? html`<p>${t('no_account')} <a href="/register">${t('nav_register')}</a></p>` : ''}
     </div>`,
   });
 }

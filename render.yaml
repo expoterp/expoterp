@@ -1,8 +1,13 @@
-# Render Blueprint: one-click preview deployment.
-# Render dashboard -> New -> Blueprint -> pick this repository and branch -> Apply.
-# Plan "free": no credit card needed (per Render's docs at the time of writing; verify), sleeps when idle,
-# and the database file is NOT persistent, so DEMO_MODE reloads fictional data on each start.
-# For real users: change plan to a paid instance, add the disk block below, and set DEMO_MODE to "0".
+# Render Blueprint: free public launch of Lessa Shaghal as a job-ads board.
+# Render dashboard -> New -> Blueprint -> pick this repository -> fill in the values it asks for -> Apply.
+#
+# Free plan limits (per Render's docs; verify, they change): 512 MB RAM, a small CPU share, sleeps
+# after ~15 minutes without visits, and NO persistent disk: the database starts empty after every
+# restart or redeploy. That is why this launch:
+#   - has no public accounts (SIGNUPS=off), so no visitor data can be lost and none is collected;
+#   - re-imports jobs automatically a minute after every start (AUTO_INGEST_HOURS);
+#   - recreates your owner login from ADMIN_EMAIL / ADMIN_PASSWORD on every start.
+# Ads you paste by hand at /admin/ads ARE lost on a restart. Keep a copy, or move to a host with a disk.
 services:
   - type: web
     name: lessashaghal
@@ -12,18 +17,32 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: MARKET
+        value: EG
+      - key: SIGNUPS
+        value: "off"
       - key: DEMO_MODE
-        value: "1"
+        value: "0"
+      - key: AUTO_INGEST_HOURS
+        value: "6"
       - key: SESSION_SECRET
-        generateValue: true
-      - key: ADMIN_EMAIL
-        value: admin@lessashaghal.demo
-      - key: ADMIN_PASSWORD
         generateValue: true
       - key: DB_PATH
         value: /app/data/app.db
-    # Persistent storage (paid instances only, verify):
-    # disk:
-    #   name: lessashaghal-data
-    #   mountPath: /app/data
-    #   sizeGB: 1
+      # Render asks you for these when you create the Blueprint:
+      - key: ADMIN_EMAIL        # your login email for /login
+        sync: false
+      - key: ADMIN_PASSWORD     # at least 10 characters; keep it private
+        sync: false
+      - key: SUPPORT_EMAIL      # public contact email shown on the site
+        sync: false
+      - key: OPERATOR_NAME      # your legal name (shown in Privacy and Terms, required by Egyptian law)
+        sync: false
+      - key: OPERATOR_ADDRESS   # your address in Egypt
+        sync: false
+      - key: INGEST_SOURCES     # optional: "jooble" once you have a free Jooble API key
+        sync: false
+      - key: JOOBLE_API_KEY
+        sync: false
+      - key: WATCH_URLS         # optional: newspaper e-paper or classifieds links you may use (see .env.example)
+        sync: false

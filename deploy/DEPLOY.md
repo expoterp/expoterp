@@ -1,19 +1,43 @@
 # Deploying Lessa Shaghal
 
-## Fastest: free public preview on Render (about 15 minutes, no domain, no server)
+## Free launch on Render (about 20 minutes, no money, no server)
 
-For showing the product to investors, partners and testers. **Not for real users:** on the free plan the database is wiped whenever the service restarts or redeploys, so the app runs in demo mode with fictional data. A banner on every page warns visitors, and search engines are told not to index it.
+This publishes Lessa Shaghal as a **public job-ads board**: anyone can browse and apply by phone, email
+or link; there are no visitor accounts; only you sign in, to publish ads.
 
-1. Sign up at render.com with your GitHub account, and allow Render to access the `expoterp/expoterp` repository.
-2. In Render, choose **New → Blueprint**, pick the repository and the branch that contains `render.yaml`, then click **Apply**.
-3. Wait for the build (several minutes). Your site is at `https://lessashaghal.onrender.com`, or a similar name if that one is taken.
-4. The admin password is in Render → your service → **Environment** (`ADMIN_PASSWORD`). Log in as `admin@lessashaghal.demo`.
+**You need:** a GitHub account (the code is already in `expoterp/expoterp`) and an email address.
 
-Demo logins for visitors: `seeker@demo.local` and `employer1@demo.local`, password `demo-password-123`.
+1. Go to **render.com** and sign up with **GitHub**. When GitHub asks, allow Render to see the `expoterp` repository.
+2. In Render click **New +** → **Blueprint**. Choose the `expoterp/expoterp` repository. Render reads `render.yaml`.
+3. Render asks for a few values. Fill in:
+   - `ADMIN_EMAIL`: the email you will log in with.
+   - `ADMIN_PASSWORD`: a password of at least 10 characters. Keep it private.
+   - `SUPPORT_EMAIL`: the public email advertisers will write to.
+   - `OPERATOR_NAME`, `OPERATOR_ADDRESS`: your legal name and address in Egypt (shown on the Privacy and Terms pages).
+   - `INGEST_SOURCES`, `JOOBLE_API_KEY`, `WATCH_URLS`: leave empty for now if you have nothing yet.
+4. Click **Apply**. The first build takes several minutes. Your site will be at an address like `https://lessashaghal.onrender.com` (shown at the top of the service page).
+5. Open `https://<your-address>/login`, sign in, then click **نشر إعلانات** to publish your first ads.
 
-Free instances sleep when idle, so the first visit after a quiet period takes some seconds to load. Render's free-tier terms change, so check their pricing page.
+**Keep it awake (free):** free Render services sleep after about 15 minutes without visits, and the robot
+cannot import while asleep. Create a free monitor at **uptimerobot.com** that opens
+`https://<your-address>/healthz` every 5 minutes. Render's free plan includes enough hours a month for
+one service to run all the time (per their docs; verify).
 
-**To move to real users on Render:** switch the instance to a paid plan, uncomment the `disk` block in `render.yaml`, set `DEMO_MODE` to `0`, and set `BASE_URL` to your own domain once you have one. Everything else in this guide (email, payments, legal) still applies.
+**What the free plan cannot do:**
+- **No permanent storage.** The database is empty after every restart or redeploy. Jobs from feeds and
+  `WATCH_URLS` come back automatically within minutes; **ads you pasted by hand do not**. Keep your
+  pasted text (for example in a Google Doc) so you can paste it again, or move to a host with a disk.
+- **Slow OCR.** Reading scanned pages and photos needs a lot of memory and CPU; on the free plan it can be
+  very slow or fail. Pasting text always works.
+- Render's free-plan terms change; check their pricing page.
+
+**Getting jobs in automatically:** request a free API key at Jooble's partner page, then in Render →
+your service → **Environment** set `INGEST_SOURCES=jooble` and `JOOBLE_API_KEY=<your key>`. Add newspaper
+links you are allowed to use to `WATCH_URLS` (format in `.env.example`).
+
+**Before you promote it widely:** read `docs/EGYPT-LEGAL.md`. Running with no visitor accounts keeps
+personal data to a minimum, but the licensing questions (Ministry of Labour, media regulator, data
+protection for logs and for ads' contact details) still need a lawyer's answer.
 
 ## Full setup: your own server
 

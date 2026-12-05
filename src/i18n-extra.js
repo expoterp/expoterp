@@ -2,6 +2,7 @@
 // Strings for account, alerts, talent search and payments. Arabic and French need native review.
 module.exports = {
   en: {
+    adv_t: 'Want to advertise a job?', adv: 'Send us your ad and we will publish it free:',
     ads_t: 'Publish ads', ads_help: 'Paste ads, or upload a newspaper page (PDF or photo). Each ad is read, checked for age limits and scam signs, and published automatically. Only the job facts are published, with the source named; the scan itself is not stored.',
     ads_text: 'Paste one or more ads', ads_file: 'Or upload a PDF or photo (max 15 MB)', ads_source: 'Source (e.g. newspaper name and date)', ads_go: 'Read and publish',
     ads_result: 'Result', ads_found: 'Ads found', ads_published: 'Published', ads_notads: 'Not job ads', ads_nocontact: 'No way to apply (skipped)', ads_age: 'Excluded: age limit', ads_scam: 'Excluded: possible scam', ads_dupes: 'Already on the site',
@@ -29,6 +30,7 @@ module.exports = {
     verify_company: 'Verify company', verified: 'Verified', pending_companies: 'Companies waiting for verification',
   },
   ar: {
+    adv_t: 'عندك وظيفة عايز تعلن عنها؟', adv: 'ابعت لنا الإعلان وهننشره مجانًا:',
     ads_t: 'نشر إعلانات', ads_help: 'الصق الإعلانات أو ارفع صفحة جريدة (PDF أو صورة). يُقرأ كل إعلان ويُفحص من شروط السن وعلامات النصب ثم يُنشر تلقائيًا. تُنشر بيانات الوظيفة فقط مع ذكر المصدر، ولا تُحفظ الصورة نفسها.',
     ads_text: 'الصق إعلانًا أو أكثر', ads_file: 'أو ارفع ملف PDF أو صورة (حتى 15 ميجابايت)', ads_source: 'المصدر (مثل اسم الجريدة والتاريخ)', ads_go: 'اقرأ وانشر',
     ads_result: 'النتيجة', ads_found: 'إعلانات وُجدت', ads_published: 'نُشرت', ads_notads: 'ليست إعلانات وظائف', ads_nocontact: 'بلا وسيلة للتقديم (تم تخطيها)', ads_age: 'استُبعدت: شرط سن', ads_scam: 'استُبعدت: احتمال نصب', ads_dupes: 'موجودة بالفعل',
@@ -56,6 +58,7 @@ module.exports = {
     verify_company: 'توثيق الشركة', verified: 'موثقة', pending_companies: 'شركات بانتظار التوثيق',
   },
   fr: {
+    adv_t: 'Vous recrutez ?', adv: 'Envoyez-nous votre annonce, nous la publions gratuitement :',
     ads_t: 'Publier des annonces', ads_help: "Collez des annonces ou importez une page de journal (PDF ou photo). Chaque annonce est lue, vérifiée (limite d'âge, arnaque) et publiée automatiquement.",
     ads_text: 'Collez une ou plusieurs annonces', ads_file: 'Ou importez un PDF ou une photo (15 Mo max)', ads_source: 'Source (journal et date)', ads_go: 'Lire et publier',
     ads_result: 'Résultat', ads_found: 'Annonces trouvées', ads_published: 'Publiées', ads_notads: "Pas des offres d'emploi", ads_nocontact: 'Sans moyen de postuler', ads_age: "Exclues : limite d'âge", ads_scam: 'Exclues : arnaque possible', ads_dupes: 'Déjà présentes',

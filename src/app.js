@@ -194,6 +194,10 @@ function createApp(db) {
     res.redirect(next);
   });
 
+  // Ads-board mode: public sign-up and employer pages are switched off.
+  if (!config.signups) {
+    app.use(['/register', '/employers'], (req, res) => res.redirect(302, '/'));
+  }
   app.get('/employers', (req, res) => send(res, views.employersPage(req.ctx, { stats: stats() })));
   app.get('/pledge', (req, res) => send(res, views.pledgePage(req.ctx)));
   for (const name of ['about', 'privacy', 'terms']) {
