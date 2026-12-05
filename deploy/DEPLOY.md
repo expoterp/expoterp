@@ -27,8 +27,9 @@ one service to run all the time (per their docs; verify).
 - **No permanent storage.** The database is empty after every restart or redeploy. Jobs from feeds and
   `WATCH_URLS` come back automatically within minutes; **ads you pasted by hand do not**. Keep your
   pasted text (for example in a Google Doc) so you can paste it again, or move to a host with a disk.
-- **Slow OCR.** Reading scanned pages and photos needs a lot of memory and CPU; on the free plan it can be
-  very slow or fail. Pasting text always works.
+- **Slower OCR.** Tested in a container limited to 512 MB and 0.1 CPU: one scanned page took about
+  23 seconds and the app used about 240 MB. Render's real CPU share may differ, and big multi-page PDFs
+  take longer. Pasting text is instant.
 - Render's free-plan terms change; check their pricing page.
 
 **Getting jobs in automatically:** request a free API key at Jooble's partner page, then in Render →
