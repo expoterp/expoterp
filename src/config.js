@@ -12,7 +12,7 @@ if (isProd && !process.env.SESSION_SECRET) {
 
 module.exports = {
   brand: {
-    name: process.env.BRAND_NAME || 'Ex-khibra',
+    name: process.env.BRAND_NAME || 'EverAble',
     tagline: {
       en: 'No age limit. Just ability.',
       ar: 'لا حدّ للعمر. المهم القدرة.',

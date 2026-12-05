@@ -1,35 +1,29 @@
-# Ex-khibra: business notes
+# EverAble: business notes
 
 Prepared as a starting point for the founder. Nothing here is legal or financial advice. Items marked **(verify)** have not been checked against a primary source.
 
 ## 1. Name
 
-### Ex-khibra (current working name)
+### EverAble (chosen working name)
 
-- A web search on 5 Dec 2026 found **no existing use** of "Ex-khibra", "Exkhibra" or "Ex khibra". A web search is not a trademark search.
-- **Risk: "Khibra" is already in use.** A hiring platform called Khibra exists, and CB Insights lists regional job platforms (Fuzu, Careerk) as its competitors. Because "Ex-khibra" contains that word and serves the same market, the owner of "Khibra" could object on confusion grounds. A trademark lawyer should assess this before you spend on branding.
-- **Meaning risk:** in English, "Ex-" usually means "former", so English speakers may read the name as "former experience". It also looks like "exhibit" when written. Arabic speakers will hear خبرة (experience), which is the intended meaning.
+"Able for ever": you can keep working for as long as you are able. It reads the same way in English and French, and is easy to say for Arabic speakers.
 
-### "Sage Jobs": not recommended
+Web check on 5 Dec 2026. This is not a full trademark search:
+- **A US trademark application for "EVERABLE" exists.** Serial 99859476, filed 2 Jun 2026, not yet examined. The record lists bath mats, but also shows Class 9, which covers software and apps, so the record looks inconsistent. If it does cover Class 9 and the application succeeds, it could block "EverAble" for an app **in the US**. That matters for the later US expansion, not for launching in Africa or the Middle East. Check the official USPTO record (TSDR, serial 99859476).
+- **"EverAbility Group"** is an Australian disability-services organization. It is a different name in a different field and region, so the risk looks low (verify).
+- No job platform called EverAble was found.
 
-- **Sage Group** is a large software company whose products include HR and payroll software (Sage People). It owns "Sage" trademarks in the HR and recruitment software space (verify the exact registrations). Using "Sage Jobs" for a recruitment app is a high-risk choice.
-- A UC Berkeley student project called "Sage" (2023) already targets ageism against older job seekers.
+**Before you spend on branding:**
+1. Ask a trademark lawyer to search, in Nice classes 9, 35 and 42, the WIPO Global Brand Database and the trademark offices of your first markets: Egypt (ITDA), Saudi Arabia (SAIP), UAE, Nigeria, Kenya (KIPI), South Africa (CIPC) and Morocco (OMPIC).
+2. File "EverAble" in your home country as early as possible. Trademark rights in most of these countries go to whoever files first (verify per country).
+3. Register domains (for example everable.com, .africa, and country domains) and social media handles. Availability has not been checked.
+4. Consider a distinctive logo and a two-word mark (for example "EverAble Jobs") to strengthen the filing.
 
-### Alternatives (none cleared; each needs a trademark and domain check)
+### Names considered and dropped
 
-| Name | Meaning | Note |
-|---|---|---|
-| **Rasikh** (راسخ) | "Firmly rooted, steadfast" | Works in Arabic, easy to say in English and French |
-| **AbleYears** | Years of ability | Plain English, says the promise |
-| **Tajriba** (تجربة) | "Experience / trial" | Common Arabic word, so harder to protect as a trademark |
-| **EverAble** | Able for as long as you choose | Global, not tied to one region |
-| **Seasonova** | Seasoned + new | Invented word, so easier to protect |
-
-### Clearance steps before you commit to a name
-
-1. Search the WIPO Global Brand Database, plus the trademark offices in your first markets (for example Egypt ITDA, Saudi SAIP, UAE Ministry of Economy, Nigeria, Kenya KIPI, South Africa CIPC). Check Nice class 35 (recruitment services), class 42 (software as a service) and class 9 (apps).
-2. Check that the domain names are free (.com plus key country domains) and the social media handles.
-3. File the trademark in your home country first. Consider the Madrid Protocol later for wider protection (verify which target countries are Madrid members).
+- **Ex-khibra:** the hiring platform "Khibra" already operates in the region, so there is a confusion risk. In English, "Ex-" also reads as "former".
+- **Sage Jobs:** Sage Group sells HR software (Sage People). A UC Berkeley project called "Sage" also targets ageism.
+- **Still available as backups (unchecked):** Rasikh (راسخ), AbleYears, Seasonova.
 
 To rename the app, change `BRAND_NAME` in `.env`, or the default in `src/config.js`, and the app manifest.
 

@@ -1,8 +1,8 @@
-# Ex-khibra
+# EverAble
 
 **No age limit. Just ability.**
 
-Ex-khibra is a job platform for experienced professionals, aimed first at people aged 40 and over in Africa and the Middle East. It never shows a job that carries an upper age limit or an age range.
+EverAble is a job platform for experienced professionals, aimed first at people aged 40 and over in Africa and the Middle East. It never shows a job that carries an upper age limit or an age range.
 
 > Working name. See [docs/BUSINESS.md](docs/BUSINESS.md#1-name) for the name check and the clearance still needed.
 
@@ -40,8 +40,8 @@ Demo logins (local only): `employer1@demo.local` or `seeker@demo.local`, passwor
 1. Copy `.env.example` to `.env` and set `SESSION_SECRET` (`openssl rand -hex 32`), `BASE_URL` and `NODE_ENV=production`.
 2. Build and run the container on any host with a persistent disk:
    ```bash
-   docker build -t ex-khibra .
-   docker run -d -p 3000:3000 --env-file .env -v exkhibra-data:/app/data ex-khibra
+   docker build -t everable .
+   docker run -d -p 3000:3000 --env-file .env -v everable-data:/app/data everable
    docker exec <container> npm run seed     # creates the admin account
    ```
 3. Put it behind HTTPS (most hosts provide this).
