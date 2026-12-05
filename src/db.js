@@ -158,6 +158,12 @@ function migrate(db) {
   };
   addColumn('users', 'lang', "TEXT DEFAULT 'en'");
   addColumn('jobs', 'view_count', 'INTEGER DEFAULT 0');
+  addColumn('jobs', 'fingerprint', "TEXT DEFAULT ''");
+  addColumn('companies', 'ats_provider', "TEXT DEFAULT ''");
+  addColumn('companies', 'ats_board', "TEXT DEFAULT ''");
+  addColumn('ingest_log', 'duplicates', 'INTEGER DEFAULT 0');
+  addColumn('ingest_log', 'expired', 'INTEGER DEFAULT 0');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_jobs_fingerprint ON jobs(fingerprint)');
 }
 
 /** Run fn inside a transaction. */

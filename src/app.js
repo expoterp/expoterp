@@ -15,7 +15,7 @@ const { registerExtraRoutes } = require('./routes-extra');
 
 const FLASH = {
   applied: ['ok', 'apply_sent'], saved: ['ok', 'saved_ok'], reported: ['ok', 'report_thanks'], posted: ['ok', 'saved_ok'],
-  alert: ['ok', 'alert_created'], reset: ['ok', 'reset_done'], deleted: ['ok', 'deleted'], paid: ['ok', 'pay_ok'], payfail: ['error', 'pay_fail'],
+  alert: ['ok', 'alert_created'], reset: ['ok', 'reset_done'], deleted: ['ok', 'deleted'], paid: ['ok', 'pay_ok'], payfail: ['error', 'pay_fail'], atsbad: ['error', 'ats_bad'],
 };
 const APP_STATUSES = ['submitted', 'viewed', 'shortlisted', 'interview', 'offer', 'rejected', 'hired'];
 

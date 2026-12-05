@@ -388,6 +388,20 @@ function employerDashboard(ctx, { company, jobs }) {
     ${company.verified ? html`<p class="badge">✓ ${t('verified')}</p>` : ''}
     ${company.pledge_signed_at ? html`<p class="badge">✓ ${t('pledge_badge')}</p>` : html`<p class="flash flash-info">${t('pledge_required')} <a href="/pledge">${t('pledge_t')}</a></p>`}
     <p><a class="btn" href="/employer/jobs/new">${t('nav_post')}</a></p>
+    <details class="card"><summary><strong>${t('ats_t')}</strong></summary>
+      <p>${t('ats_help')}</p>
+      <form method="post" action="/employer/ats" class="stack">${csrfField(ctx)}
+        <label for="ats_provider">${t('ats_provider')}</label>
+        <select id="ats_provider" name="ats_provider">
+          <option value="">—</option>
+          ${['greenhouse', 'lever', 'ashby', 'feed'].map((p) => html`<option value="${p}" ${company.ats_provider === p ? raw('selected') : ''}>${{ greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', feed: 'XML / JSON feed' }[p]}</option>`)}
+        </select>
+        <label for="ats_board">${t('ats_board')}</label>
+        <input id="ats_board" name="ats_board" maxlength="300" value="${company.ats_board || ''}">
+        <button class="btn btn-secondary">${t('save_btn')}</button>
+      </form>
+      ${company.ats_provider && !company.verified ? html`<p class="muted">${t('ats_needs_verify')}</p>` : ''}
+    </details>
     <h2>${t('my_jobs')}</h2>
     ${jobs.length ? html`<table><thead><tr><th>${t('job_title')}</th><th>${t('posted')}</th><th>${t('status')}</th><th>${t('views')}</th><th>${t('applicants')}</th><th></th></tr></thead><tbody>
       ${jobs.map((j) => html`<tr>
@@ -531,8 +545,8 @@ function adminDashboard(ctx, { stats, reports, runs, pending = [] }) {
       <td><form method="post" action="/admin/companies/${c.id}/verify" class="inline">${csrfField(ctx)}<button class="btn btn-small">${t('verify_company')}</button></form></td></tr>`)}
     </tbody></table>` : html`<p>${t('none_yet')}</p>`}
     <h2>${t('ingest_runs')}</h2>
-    ${runs.length ? html`<table><thead><tr><th>Source</th><th>Fetched</th><th>Imported</th><th>Excluded (age)</th><th>Error</th><th>When</th></tr></thead><tbody>
-      ${runs.map((r) => html`<tr><td>${r.source}</td><td>${r.fetched}</td><td>${r.imported}</td><td>${r.excluded_age}</td><td>${r.error || ''}</td><td>${fmtDate(r.ran_at, lang)}</td></tr>`)}
+    ${runs.length ? html`<table><thead><tr><th>Source</th><th>Fetched</th><th>Imported</th><th>Duplicates</th><th>Excluded (age)</th><th>Expired</th><th>Error</th><th>When</th></tr></thead><tbody>
+      ${runs.map((r) => html`<tr><td>${r.source}</td><td>${r.fetched}</td><td>${r.imported}</td><td>${r.duplicates || 0}</td><td>${r.excluded_age}</td><td>${r.expired || 0}</td><td>${r.error || ''}</td><td>${fmtDate(r.ran_at, lang)}</td></tr>`)}
     </tbody></table>` : html`<p>${t('none_yet')}</p>`}`,
   });
 }

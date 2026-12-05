@@ -126,7 +126,7 @@ test('importer excludes age-restricted listings', () => {
     { external_id: '2', title: 'Sales Rep', description: 'Applicants must be under 30 years old.', company: 'Y', url: 'https://example.com/2', country: 'WW', remote: 1 },
     { external_id: '3', title: 'Bad link', description: 'x', company: 'Z', url: 'javascript:alert(1)' },
   ]);
-  assert.deepStrictEqual(r, { fetched: 3, imported: 1, excludedAge: 1, skipped: 1 });
+  assert.deepStrictEqual(r, { fetched: 3, imported: 1, excludedAge: 1, skipped: 1, duplicates: 0, expired: 0 });
   const rows = db.prepare("SELECT title FROM jobs WHERE source='TestFeed'").all();
   assert.deepStrictEqual(rows.map((x) => x.title), ['Project Manager']);
 });

@@ -10,6 +10,7 @@ const payments = require('./payments');
 const { sendMail } = require('./mailer');
 const { cleanQuery } = require('./search');
 const { COUNTRIES } = require('./i18n');
+const { cleanBoard } = require('./ingest/employers');
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
@@ -194,6 +195,16 @@ function registerExtraRoutes(app, db, { send, requireRole, str, int, companyFor 
       if (!r.ok) console.error(`[payments] webhook ${event.data.reference}: ${r.reason}`);
     }
     res.sendStatus(200);
+  });
+
+  // ---------- employer: connect an existing job board / feed ----------
+  app.post('/employer/ats', requireRole('employer'), (req, res) => {
+    const company = companyFor(req.user.id);
+    const provider = ['greenhouse', 'lever', 'ashby', 'feed'].includes(req.body.ats_provider) ? req.body.ats_provider : '';
+    const board = provider ? cleanBoard(provider, req.body.ats_board) : '';
+    if (provider && !board) return res.redirect('/dashboard?ok=atsbad');
+    db.prepare('UPDATE companies SET ats_provider = ?, ats_board = ? WHERE id = ?').run(provider, board || '', company.id);
+    res.redirect('/dashboard?ok=saved');
   });
 
   // ---------- admin: verify companies ----------

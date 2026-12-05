@@ -19,6 +19,8 @@ module.exports = {
     pay_btn: 'Pay securely with Paystack', pay_ok: 'Payment received. Your job is now featured.', pay_fail: 'We could not confirm the payment. If you were charged, contact us with your reference.',
     pay_off: 'Online payment is not switched on yet. Contact us to feature this job.', price: 'Price', featured_until: 'Featured until',
     demo_banner: 'Preview version: all jobs and companies are fictional and data is reset regularly. Please do not enter real personal information.',
+    ats_t: 'Import your jobs automatically', ats_help: 'Already list jobs on Greenhouse, Lever, Ashby or your own XML/JSON feed? Connect it and we import new jobs every 12 hours. Jobs with age limits are skipped.',
+    ats_provider: 'Where your jobs are listed', ats_board: 'Board name or feed URL', ats_needs_verify: 'Imports start once our team has verified your company.', ats_bad: 'That board name or feed URL is not valid. Feed URLs must start with https://',
     verify_company: 'Verify company', verified: 'Verified', pending_companies: 'Companies waiting for verification',
   },
   ar: {
@@ -39,6 +41,8 @@ module.exports = {
     pay_btn: 'ادفع بأمان عبر Paystack', pay_ok: 'تم استلام الدفع. وظيفتك مميزة الآن.', pay_fail: 'لم نتمكن من تأكيد الدفع. إذا خُصم المبلغ، تواصل معنا مع رقم المرجع.',
     pay_off: 'الدفع الإلكتروني غير مفعّل بعد. تواصل معنا لتمييز هذه الوظيفة.', price: 'السعر', featured_until: 'مميزة حتى',
     demo_banner: 'نسخة تجريبية: كل الوظائف والشركات خيالية، والبيانات تُحذف بانتظام. يرجى عدم إدخال معلومات شخصية حقيقية.',
+    ats_t: 'استورد وظائفك تلقائياً', ats_help: 'هل تنشر وظائفك على Greenhouse أو Lever أو Ashby أو في ملف XML/JSON خاص بك؟ اربطه وسنستورد الوظائف الجديدة كل 12 ساعة، مع استبعاد الوظائف التي تشترط عمراً.',
+    ats_provider: 'أين تنشر وظائفك', ats_board: 'اسم اللوحة أو رابط الملف', ats_needs_verify: 'يبدأ الاستيراد بعد أن يوثق فريقنا شركتك.', ats_bad: 'اسم اللوحة أو الرابط غير صالح. يجب أن يبدأ الرابط بـ https://',
     verify_company: 'توثيق الشركة', verified: 'موثقة', pending_companies: 'شركات بانتظار التوثيق',
   },
   fr: {
@@ -59,6 +63,8 @@ module.exports = {
     pay_btn: 'Payer en sécurité avec Paystack', pay_ok: 'Paiement reçu. Votre offre est à la une.', pay_fail: "Nous n'avons pas pu confirmer le paiement. Si vous avez été débité, contactez-nous avec votre référence.",
     pay_off: "Le paiement en ligne n'est pas encore activé. Contactez-nous pour mettre cette offre à la une.", price: 'Prix', featured_until: "À la une jusqu'au",
     demo_banner: "Version de démonstration : toutes les offres et entreprises sont fictives et les données sont effacées régulièrement. N'entrez pas d'informations personnelles réelles.",
+    ats_t: 'Importer vos offres automatiquement', ats_help: "Vous publiez déjà sur Greenhouse, Lever, Ashby ou via votre flux XML/JSON ? Connectez-le : nous importons les nouvelles offres toutes les 12 heures. Les offres avec limite d'âge sont ignorées.",
+    ats_provider: 'Où vos offres sont publiées', ats_board: 'Nom du tableau ou URL du flux', ats_needs_verify: "L'import démarre dès que notre équipe a vérifié votre entreprise.", ats_bad: "Nom ou URL invalide. L'URL du flux doit commencer par https://",
     verify_company: "Vérifier l'entreprise", verified: 'Vérifiée', pending_companies: 'Entreprises en attente de vérification',
   },
 };
