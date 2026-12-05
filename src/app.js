@@ -73,7 +73,7 @@ function createApp(db) {
     let lang = cookies.lang;
     if (!config.languages.includes(lang)) {
       const accept = String(req.headers['accept-language'] || '').toLowerCase();
-      lang = config.languages.find((l) => accept.startsWith(l)) || 'en';
+      lang = config.languages.find((l) => accept.startsWith(l)) || config.defaultLang;
     }
     const flashKey = FLASH[req.query.ok];
     const t = translator(lang);
@@ -88,7 +88,7 @@ function createApp(db) {
   // CSRF check on every POST.
   app.use((req, res, next) => {
     if (req.method !== 'POST' || req.path.startsWith('/webhooks/')) return next();
-    if (!auth.csrfValid(req.csrfKey, req.body?._csrf)) {
+    if (!auth.csrfValid(req.csrfKey, req.body?._csrf ?? (req.is('multipart/form-data') ? req.query._csrf : undefined))) {
       return res.status(403).send(views.errorPage(req.ctx, { status: 403, message: req.ctx.t('error') }).toString());
     }
     next();
@@ -175,12 +175,19 @@ function createApp(db) {
     if (!job) return next();
     if (auth.rateLimited(`report:${req.ip}`, 20)) return send(res, views.errorPage(req.ctx, { status: 429, message: req.ctx.t('too_many') }), 429);
     const reason = ['age', 'scam', 'other'].includes(req.body.reason) ? req.body.reason : 'other';
-    db.prepare('INSERT INTO reports (job_id, reporter_id, reason, details) VALUES (?, ?, ?, ?)').run(job.id, req.user?.id ?? null, reason, str(req.body.details, 1000));
+    const reporterKey = req.user ? `u${req.user.id}` : `ip:${require('node:crypto').createHash('sha256').update(`${config.sessionSecret}|${req.ip}`).digest('hex').slice(0, 16)}`;
+    db.prepare('INSERT INTO reports (job_id, reporter_id, reason, details, reporter_key) VALUES (?, ?, ?, ?, ?)').run(job.id, req.user?.id ?? null, reason, str(req.body.details, 1000), reporterKey);
+    // No moderator on duty: an ad reported by enough different people is hidden automatically.
+    // The owner can restore it from /admin if the reports were wrong.
+    const distinct = db.prepare("SELECT COUNT(DISTINCT reporter_key) n FROM reports WHERE job_id = ? AND resolved = 0 AND reporter_key <> ''").get(job.id).n;
+    if (distinct >= config.reportHideThreshold && job.source !== 'direct' || distinct >= config.reportHideThreshold + 2) {
+      db.prepare("UPDATE jobs SET status = 'removed' WHERE id = ? AND status = 'open'").run(job.id);
+    }
     res.redirect(`/jobs/${job.id}?ok=reported`);
   });
 
   app.get('/lang/:code', (req, res) => {
-    const lang = config.languages.includes(req.params.code) ? req.params.code : 'en';
+    const lang = config.languages.includes(req.params.code) ? req.params.code : config.defaultLang;
     res.append('Set-Cookie', `lang=${lang}; Max-Age=31536000; Path=/; SameSite=Lax${config.isProd ? '; Secure' : ''}`);
     if (req.user) db.prepare('UPDATE users SET lang = ? WHERE id = ?').run(lang, req.user.id);
     const next = typeof req.query.next === 'string' && /^\/[^/\\]/.test(req.query.next) ? req.query.next : '/';
@@ -358,12 +365,20 @@ function createApp(db) {
     const runs = db.prepare('SELECT * FROM ingest_log ORDER BY id DESC LIMIT 20').all();
     const pending = db.prepare(`SELECT c.*, u.email FROM companies c JOIN users u ON u.id = c.owner_id
       WHERE c.verified = 0 ORDER BY c.id DESC LIMIT 100`).all();
-    send(res, views.adminDashboard(req.ctx, { stats: stats(), reports, runs, pending }));
+    const hidden = db.prepare("SELECT j.id, j.title, COUNT(r.id) n FROM jobs j JOIN reports r ON r.job_id = j.id WHERE j.status = 'removed' AND r.resolved = 0 GROUP BY j.id ORDER BY j.id DESC LIMIT 100").all();
+    send(res, views.adminDashboard(req.ctx, { stats: stats(), reports, runs, pending, hidden }));
   });
   app.post('/admin/reports/:id/resolve', requireRole('admin'), (req, res) => {
     db.prepare('UPDATE reports SET resolved = 1 WHERE id = ?').run(int(req.params.id));
     res.redirect('/admin');
   });
+  app.post('/admin/jobs/:id/restore', requireRole('admin'), (req, res) => {
+    const id = int(req.params.id);
+    db.prepare("UPDATE jobs SET status = 'open' WHERE id = ? AND status = 'removed'").run(id);
+    db.prepare('UPDATE reports SET resolved = 1 WHERE job_id = ?').run(id);
+    res.redirect('/admin');
+  });
+
   app.post('/admin/jobs/:id/remove', requireRole('admin'), (req, res) => {
     const id = int(req.params.id);
     db.prepare("UPDATE jobs SET status='removed' WHERE id = ?").run(id);
@@ -376,6 +391,7 @@ function createApp(db) {
   });
 
   registerExtraRoutes(app, db, { send, requireRole, str, int, companyFor, JOB_SELECT });
+  require('./routes-ads').registerAdRoutes(app, db, { send, requireRole, str });
 
   // ---------- SEO & health ----------
   app.get('/robots.txt', (req, res) => res.type('text/plain').send(config.demoMode ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nDisallow: /employer/\nDisallow: /admin\nDisallow: /dashboard\nSitemap: ${config.baseUrl}/sitemap.xml\n`));

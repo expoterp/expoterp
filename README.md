@@ -27,6 +27,13 @@ EverAble is a job platform for experienced professionals, aimed first at people 
 | Security | scrypt password hashing, HttpOnly SameSite session cookies, CSRF tokens on every form, strict Content-Security-Policy, rate limits on login, registration and reports, auto-escaped HTML templates, open-redirect protection |
 | Low bandwidth | Server-rendered pages, one small CSS file and about 2 KB of JavaScript. No framework or tracking scripts |
 
+## Egypt mode and hands-off publishing (default)
+- `MARKET=EG` (default): Egypt only, Arabic first, Egyptian cities and governorates recognised, jobs located abroad skipped (remote jobs open to anyone are kept).
+- **Newspaper, PDF, photo or pasted ads**: sign in as admin, open `/admin/ads`, paste text or upload a PDF/photo. Each ad is read (free offline OCR in Arabic, English and French), split, checked for age limits and scam signs (fees, Vodafone Cash payments, etc.) and published at once. Only the job facts and the source name are published; scans are not stored.
+- **Daily robot**: the app runs the importers itself every `AUTO_INGEST_HOURS` (default 6): aggregators in `INGEST_SOURCES`, connected employer job boards, and the `WATCH_URLS` list (dated e-paper links supported).
+- **No moderator needed**: ads reported by `REPORT_HIDE_THRESHOLD` different people (default 3) are hidden automatically; restore at `/admin`.
+- Legal checklist for Egypt: [docs/EGYPT-LEGAL.md](docs/EGYPT-LEGAL.md).
+
 ## Run it locally
 
 Requires Node.js 22.13 or newer. The database is SQLite, built into Node, so nothing else needs installing.

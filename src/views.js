@@ -77,7 +77,7 @@ ${head || ''}
         ${user.role === 'seeker' ? html`<a href="/profile">${t('nav_profile')}</a>` : ''}
         ${user.role === 'employer' ? html`<a href="/employer/talent">${t('talent_t')}</a><a class="btn btn-small" href="/employer/jobs/new">${t('nav_post')}</a>` : ''}
         <a href="/account">${t('nav_account')}</a>
-        ${user.role === 'admin' ? html`<a href="/admin">${t('admin')}</a>` : ''}
+        ${user.role === 'admin' ? html`<a href="/admin">${t('admin')}</a> <a href="/admin/ads">${t('ads_t')}</a>` : ''}
         <form method="post" action="/logout" class="inline">${csrfField(ctx)}<button class="linklike">${t('nav_logout')}</button></form>
       ` : html`
         <a href="/login">${t('nav_login')}</a>
@@ -255,10 +255,11 @@ function jobDetail(ctx, { job, applied, saved }) {
       </dl>
       ${job.status !== 'open' ? html`<p class="flash flash-info">${t('closed')}</p>` : ''}
       <div class="description">${job.description.split(/\n{2,}/).map((p) => html`<p>${p}</p>`)}</div>
-      ${!isDirect ? html`<p class="muted small">${t('imported_note')} (${t('via')} ${job.source})</p>` : ''}
+      ${!isDirect ? html`<p class="muted small">${t('imported_note')} (${t('via')} ${job.source_ref || job.source})</p>` : ''}
+      ${job.apply_contact ? html`<p class="flash flash-info small">${t('print_note')}</p>` : ''}
 
       <div class="actions">
-        ${job.status === 'open' ? (isDirect ? applyBlock(ctx, job, applied) : html`<a class="btn" href="${job.external_url}" target="_blank" rel="noopener nofollow">${t('apply_external')} ↗</a>`) : ''}
+        ${job.status === 'open' ? (isDirect ? applyBlock(ctx, job, applied) : job.external_url ? html`<a class="btn" href="${job.external_url}" target="_blank" rel="noopener nofollow">${t('apply_external')} ↗</a>` : contactBlock(ctx, job)) : ''}
         ${user && user.role === 'seeker' ? html`<form method="post" action="/jobs/${job.id}/save" class="inline">${csrfField(ctx)}
           <button class="btn btn-secondary" ${saved ? raw('aria-pressed="true"') : ''}>${saved ? '★ ' + t('saved') : '☆ ' + t('save')}</button></form>` : ''}
       </div>
@@ -277,6 +278,17 @@ function jobDetail(ctx, { job, applied, saved }) {
       </details>
     </article>`,
   });
+}
+
+function contactBlock(ctx, job) {
+  let c = {};
+  try { c = JSON.parse(job.apply_contact || '{}'); } catch { /* ignore */ }
+  const tel = (p) => String(p).replace(/[^\d+]/g, '');
+  return html`<section class="how-apply"><h2>${ctx.t('how_apply')}</h2><ul>
+    ${(c.emails || []).map((e) => html`<li><a href="mailto:${e}">${e}</a></li>`)}
+    ${(c.phones || []).map((p) => html`<li><a href="tel:${tel(p)}" dir="ltr">${p}</a></li>`)}
+    ${(c.urls || []).map((u) => html`<li><a href="${u}" target="_blank" rel="noopener nofollow">${u}</a></li>`)}
+  </ul></section>`;
 }
 
 function applyBlock(ctx, job, applied) {
@@ -519,7 +531,7 @@ function employersPage(ctx, { stats }) {
     <p><a class="btn" href="/register?role=employer">${t('nav_register')}</a></p></div>` });
 }
 
-function adminDashboard(ctx, { stats, reports, runs, pending = [] }) {
+function adminDashboard(ctx, { stats, reports, runs, pending = [], hidden = [] }) {
   const { t, lang } = ctx;
   return layout(ctx, {
     title: t('admin'),
@@ -539,14 +551,18 @@ function adminDashboard(ctx, { stats, reports, runs, pending = [] }) {
         <form method="post" action="/admin/jobs/${r.job_id}/remove" class="inline">${csrfField(ctx)}<button class="btn btn-small btn-danger">${t('remove_job')}</button></form>
       </td></tr>`)}
     </tbody></table>` : html`<p>${t('none_yet')}</p>`}
+    <p><a class="btn" href="/admin/ads">${t('ads_t')}</a></p>
+    <h2>${t('hidden_jobs')} (${hidden.length})</h2>
+    ${hidden.length ? html`<table><tbody>${hidden.map((j) => html`<tr><td><a href="/jobs/${j.id}">${j.title}</a></td><td>${j.n}</td>
+      <td><form method="post" action="/admin/jobs/${j.id}/restore" class="inline">${csrfField(ctx)}<button class="btn btn-small btn-secondary">${t('restore')}</button></form></td></tr>`)}</tbody></table>` : html`<p>${t('none_yet')}</p>`}
     <h2>${t('pending_companies')} (${pending.length})</h2>
     ${pending.length ? html`<table><thead><tr><th>${t('company_name')}</th><th>${t('email')}</th><th>${t('country')}</th><th></th></tr></thead><tbody>
       ${pending.map((c) => html`<tr><td>${c.name}</td><td>${c.email}</td><td>${countryName(c.country, lang)}</td>
       <td><form method="post" action="/admin/companies/${c.id}/verify" class="inline">${csrfField(ctx)}<button class="btn btn-small">${t('verify_company')}</button></form></td></tr>`)}
     </tbody></table>` : html`<p>${t('none_yet')}</p>`}
     <h2>${t('ingest_runs')}</h2>
-    ${runs.length ? html`<table><thead><tr><th>Source</th><th>Fetched</th><th>Imported</th><th>Duplicates</th><th>Excluded (age)</th><th>Expired</th><th>Error</th><th>When</th></tr></thead><tbody>
-      ${runs.map((r) => html`<tr><td>${r.source}</td><td>${r.fetched}</td><td>${r.imported}</td><td>${r.duplicates || 0}</td><td>${r.excluded_age}</td><td>${r.expired || 0}</td><td>${r.error || ''}</td><td>${fmtDate(r.ran_at, lang)}</td></tr>`)}
+    ${runs.length ? html`<table><thead><tr><th>Source</th><th>Fetched</th><th>Imported</th><th>Duplicates</th><th>Excluded (age)</th><th>Excluded (scam)</th><th>Expired</th><th>Error</th><th>When</th></tr></thead><tbody>
+      ${runs.map((r) => html`<tr><td>${r.source}</td><td>${r.fetched}</td><td>${r.imported}</td><td>${r.duplicates || 0}</td><td>${r.excluded_age}</td><td>${r.excluded_scam || 0}</td><td>${r.expired || 0}</td><td>${r.error || ''}</td><td>${fmtDate(r.ran_at, lang)}</td></tr>`)}
     </tbody></table>` : html`<p>${t('none_yet')}</p>`}`,
   });
 }
@@ -559,7 +575,7 @@ function errorPage(ctx, { status, message }) {
   return layout(ctx, { title: String(status), body: html`<div class="narrow"><h1>${status}</h1><p>${message}</p><p><a href="/">←</a></p></div>` });
 }
 
-module.exports = {
+module.exports = { layout,
   csrfField, countrySelect, workTypeSelect, jobCard, fmtDate, fmtSalary,
   layout, home, jobList, jobDetail, register, login, profile, seekerDashboard, employerDashboard,
   applicants, newJob, pledgePage, employersPage, adminDashboard, staticPage, errorPage,

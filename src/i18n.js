@@ -146,7 +146,10 @@ for (const l of Object.keys(EXTRA)) Object.assign(STRINGS[l], EXTRA[l]);
 // ISO 3166-1 alpha-2 codes. Names are rendered per language with Intl.DisplayNames.
 const AFRICA = 'DZ AO BJ BW BF BI CV CM CF TD KM CD CG CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW'.split(' ');
 const MIDDLE_EAST = 'AE BH IQ JO KW LB OM PS QA SA SY TR YE'.split(' ');
-const COUNTRIES = [...MIDDLE_EAST, ...AFRICA];
+const ALL_COUNTRIES = [...MIDDLE_EAST, ...AFRICA];
+// Only the countries this deployment serves (config.market); Egypt-only by default.
+const MARKET = require('./config').market;
+const COUNTRIES = MARKET.length ? ALL_COUNTRIES.filter((c) => MARKET.includes(c)).concat(MARKET.filter((c) => !ALL_COUNTRIES.includes(c))) : ALL_COUNTRIES;
 
 const WORK_TYPES = ['full_time', 'part_time', 'contract', 'consulting', 'flexible', 'volunteer'];
 
@@ -171,4 +174,4 @@ function sortedCountries(lang) {
   return [...COUNTRIES].sort((a, b) => countryName(a, lang).localeCompare(countryName(b, lang), lang));
 }
 
-module.exports = { STRINGS, translator, countryName, sortedCountries, COUNTRIES, WORK_TYPES };
+module.exports = { ALL_COUNTRIES, STRINGS, translator, countryName, sortedCountries, COUNTRIES, WORK_TYPES };

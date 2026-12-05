@@ -5,6 +5,9 @@
 const config = require('./config');
 const { html } = require('./html');
 
+const egypt = config.market.join() === 'EG';
+const owner = process.env.OPERATOR_NAME || '[Operator legal name]';
+const address = process.env.OPERATOR_ADDRESS || '[Registered address in Egypt]';
 const draftNotice = html`<p class="flash flash-info"><strong>Draft.</strong> This text is a template and has not been reviewed by a lawyer.</p>`;
 
 module.exports = {
@@ -33,6 +36,10 @@ module.exports = {
       <p>We do not sell personal data. We do not use third-party advertising trackers.</p>
       <h2>Your rights</h2>
       <p>You can see, correct, export or delete your data. Email <a href="mailto:${config.brand.supportEmail}">${config.brand.supportEmail}</a>.</p>
+      ${egypt ? html`<h2>Controller and Egyptian law</h2>
+      <p>The data controller is ${owner}, ${address}. We process personal data under Egypt's Personal Data Protection Law No. 151 of 2020 and its Executive Regulations, on the basis of your consent given when you register, which you can withdraw at any time by deleting your account.</p>
+      <p>Where our servers or email providers are outside Egypt, your data is transferred abroad only as the law and the Personal Data Protection Centre allow. We keep technical logs only as long as Egyptian law requires.</p>
+      <p>Contact details printed in job advertisements belong to the employers who published them. To have your details removed from an ad, email us and we will remove them.</p>` : ''}
       <h2>Applicable laws (to be confirmed by counsel)</h2>
       <p>Depending on where users live, these may include Egypt's Personal Data Protection Law (Law 151 of 2020), Saudi Arabia's PDPL, the UAE PDPL (Federal Decree-Law 45 of 2021), Nigeria's Data Protection Act 2023, Kenya's Data Protection Act 2019, South Africa's POPIA, Morocco's Law 09-08, and the EU GDPR when expanding to Europe.</p>`,
   }),
@@ -49,8 +56,11 @@ module.exports = {
       </ul>
       <h2>Rules for job seekers</h2>
       <p>Give accurate information. Do not misuse employers' contact details.</p>
-      <h2>Imported listings</h2>
-      <p>Some jobs come from third-party feeds. We link to the original source and are not responsible for its content.</p>
+      <h2>Imported listings and newspaper ads</h2>
+      <p>Some jobs come from third-party feeds or are summarised from advertisements already published in newspapers and other public sources. We name the source, publish only the job facts, and are not responsible for the advertiser's content. Always check an offer with the employer.</p>
+      <h2>What we are not</h2>
+      <p>${config.brand.name} publishes job advertisements. We do not recruit, place or employ anyone, and we never charge job seekers. Never pay anyone who promises you a job; report the ad instead.</p>
+      ${egypt ? html`<h2>Governing law</h2><p>These terms are governed by the laws of the Arab Republic of Egypt. Operator: ${owner}, ${address}.</p>` : ''}
       <h2>Removal</h2>
       <p>We can remove listings or accounts that break these rules.</p>
       <h2>Paid services</h2>

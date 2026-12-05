@@ -163,6 +163,10 @@ function migrate(db) {
   addColumn('companies', 'ats_board', "TEXT DEFAULT ''");
   addColumn('ingest_log', 'duplicates', 'INTEGER DEFAULT 0');
   addColumn('ingest_log', 'expired', 'INTEGER DEFAULT 0');
+  addColumn('jobs', 'apply_contact', "TEXT DEFAULT ''"); // JSON {emails, phones, urls} for print/pasted ads with no link
+  addColumn('jobs', 'source_ref', "TEXT DEFAULT ''");    // e.g. newspaper name and date, shown as attribution
+  addColumn('reports', 'reporter_key', "TEXT DEFAULT ''");
+  addColumn('ingest_log', 'excluded_scam', 'INTEGER DEFAULT 0');
   db.exec('CREATE INDEX IF NOT EXISTS idx_jobs_fingerprint ON jobs(fingerprint)');
 }
 

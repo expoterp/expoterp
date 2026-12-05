@@ -11,8 +11,9 @@ const { runAll } = require('./pipeline');
   for (const r of results) {
     console.log(r.error
       ? `- ${r.source}: FAILED ${r.error}`
-      : `- ${r.source}: fetched ${r.fetched}, imported ${r.imported}, duplicates ${r.duplicates}, excluded for age limits ${r.excludedAge}, expired ${r.expired}, skipped ${r.skipped}`);
+      : `- ${r.source}: fetched ${r.fetched}, imported ${r.imported}, duplicates ${r.duplicates}, excluded for age limits ${r.excludedAge}, excluded as possible scams ${r.excludedScam || 0}, expired ${r.expired}, skipped ${r.skipped}`);
   }
   if (!results.length) console.log('No sources enabled. Set INGEST_SOURCES and keys in .env, or connect employer job boards.');
+  await require('../ads/ocr').shutdown();
   process.exit(results.some((r) => r.error) ? 1 : 0);
 })();

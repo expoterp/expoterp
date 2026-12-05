@@ -14,15 +14,32 @@
  * providers' documentation and are tested against sample responses only. Check the admin import
  * log after the first real run.
  */
-const { COUNTRIES, countryName } = require('../i18n');
+const { ALL_COUNTRIES, countryName } = require('../i18n');
+const config = require('../config');
 
 const NAME_TO_CODE = new Map();
-for (const code of COUNTRIES) NAME_TO_CODE.set(countryName(code, 'en').toLowerCase(), code);
-for (const [k, v] of Object.entries({ uae: 'AE', ksa: 'SA', "cote d'ivoire": 'CI', 'ivory coast': 'CI', dubai: 'AE', 'abu dhabi': 'AE', riyadh: 'SA', jeddah: 'SA', doha: 'QA', cairo: 'EG', lagos: 'NG', abuja: 'NG', nairobi: 'KE', johannesburg: 'ZA', 'cape town': 'ZA', casablanca: 'MA', accra: 'GH', kigali: 'RW', 'addis ababa': 'ET', amman: 'JO', muscat: 'OM', manama: 'BH', 'kuwait city': 'KW', tunis: 'TN', algiers: 'DZ', dakar: 'SN', 'dar es salaam': 'TZ', kampala: 'UG' })) NAME_TO_CODE.set(k, v);
+for (const lang of ['en', 'fr', 'ar']) for (const code of ALL_COUNTRIES) NAME_TO_CODE.set(countryName(code, lang).toLowerCase(), code);
+for (const [k, v] of Object.entries({
+  uae: 'AE', ksa: 'SA', "cote d'ivoire": 'CI', 'ivory coast': 'CI', dubai: 'AE', 'abu dhabi': 'AE', sharjah: 'AE', riyadh: 'SA', jeddah: 'SA', dammam: 'SA',
+  doha: 'QA', cairo: 'EG', alexandria: 'EG', giza: 'EG', lagos: 'NG', abuja: 'NG', nairobi: 'KE', mombasa: 'KE', johannesburg: 'ZA', 'cape town': 'ZA', durban: 'ZA',
+  casablanca: 'MA', rabat: 'MA', marrakech: 'MA', tangier: 'MA', accra: 'GH', kigali: 'RW', 'addis ababa': 'ET', amman: 'JO', muscat: 'OM', manama: 'BH',
+  'kuwait city': 'KW', tunis: 'TN', sfax: 'TN', algiers: 'DZ', alger: 'DZ', oran: 'DZ', dakar: 'SN', abidjan: 'CI', 'dar es salaam': 'TZ', kampala: 'UG',
+  khartoum: 'SD', baghdad: 'IQ', erbil: 'IQ', beirut: 'LB', beyrouth: 'LB', 'le caire': 'EG', douala: 'CM', yaoundé: 'CM', kinshasa: 'CD', lusaka: 'ZM', harare: 'ZW',
+  maputo: 'MZ', luanda: 'AO', tripoli: 'LY', benghazi: 'LY', 'sana\'a': 'YE', aden: 'YE', nouakchott: 'MR', bamako: 'ML', niamey: 'NE', ouagadougou: 'BF', lomé: 'TG', cotonou: 'BJ',
+  giza: 'EG', 'new cairo': 'EG', '6th of october': 'EG', 'sheikh zayed': 'EG', 'new capital': 'EG', 'port said': 'EG', suez: 'EG', ismailia: 'EG', mansoura: 'EG', tanta: 'EG', zagazig: 'EG', 'mahalla': 'EG', damietta: 'EG', 'kafr el sheikh': 'EG', 'beni suef': 'EG', fayoum: 'EG', minya: 'EG', assiut: 'EG', sohag: 'EG', qena: 'EG', luxor: 'EG', aswan: 'EG', hurghada: 'EG', 'sharm el sheikh': 'EG', 'marsa matrouh': 'EG', 'sadat city': 'EG', '10th of ramadan': 'EG', 'obour': 'EG', maadi: 'EG', heliopolis: 'EG', 'nasr city': 'EG',
+  'السادس من أكتوبر': 'EG', '6 أكتوبر': 'EG', 'الشيخ زايد': 'EG', 'القاهرة الجديدة': 'EG', 'التجمع الخامس': 'EG', 'العاصمة الإدارية': 'EG', 'بورسعيد': 'EG', 'السويس': 'EG', 'الإسماعيلية': 'EG', 'المنصورة': 'EG', 'طنطا': 'EG', 'الزقازيق': 'EG', 'المحلة': 'EG', 'دمياط': 'EG', 'كفر الشيخ': 'EG', 'بني سويف': 'EG', 'الفيوم': 'EG', 'المنيا': 'EG', 'أسيوط': 'EG', 'سوهاج': 'EG', 'قنا': 'EG', 'الأقصر': 'EG', 'أسوان': 'EG', 'الغردقة': 'EG', 'شرم الشيخ': 'EG', 'مرسى مطروح': 'EG', 'العاشر من رمضان': 'EG', 'مدينة نصر': 'EG', 'المعادي': 'EG', 'مصر الجديدة': 'EG', 'المنوفية': 'EG', 'الشرقية': 'EG', 'الدقهلية': 'EG', 'الغربية': 'EG', 'البحيرة': 'EG', 'القليوبية': 'EG',
+  'الرياض': 'SA', 'جدة': 'SA', 'الدمام': 'SA', 'مكة': 'SA', 'المدينة المنورة': 'SA', 'الخبر': 'SA', 'القاهرة': 'EG', 'الإسكندرية': 'EG', 'الاسكندرية': 'EG', 'الجيزة': 'EG',
+  'دبي': 'AE', 'أبوظبي': 'AE', 'أبو ظبي': 'AE', 'الشارقة': 'AE', 'الدوحة': 'QA', 'المنامة': 'BH', 'مسقط': 'OM', 'بيروت': 'LB', 'الدار البيضاء': 'MA', 'الرباط': 'MA',
+  'مراكش': 'MA', 'الخرطوم': 'SD', 'بغداد': 'IQ', 'أربيل': 'IQ', 'طرابلس': 'LY', 'بنغازي': 'LY', 'صنعاء': 'YE', 'عدن': 'YE', 'نواكشوط': 'MR', 'الكويت': 'KW',
+})) NAME_TO_CODE.set(k, v);
+// Whole-word matching ("Oman" must not match inside "woman", "Mali" inside "Somali"); longest names first.
+const NAME_PATTERNS = [...NAME_TO_CODE].filter(([k]) => k.length > 2).sort((a, b) => b[0].length - a[0].length)
+  .map(([name, code]) => [new RegExp(`(?<![\\p{L}\\p{M}])(?:[وبل]|ال)?${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}])`, 'u'), code]);
 
 function locateCountry(text) {
   const s = String(text || '').toLowerCase();
-  for (const [name, code] of NAME_TO_CODE) if (s.includes(name)) return code;
+  if (!s) return null;
+  for (const [re, code] of NAME_PATTERNS) if (re.test(s)) return code;
   return null;
 }
 
@@ -71,7 +88,7 @@ const sources = {
     enabled: () => Boolean(process.env.JOOBLE_API_KEY),
     async fetch() {
       // JOOBLE_QUERIES: "keywords@location;keywords@location". Default: all jobs in key markets.
-      const queries = (process.env.JOOBLE_QUERIES || '@Egypt;@Nigeria;@Kenya;@South Africa;@Morocco;@United Arab Emirates;@Saudi Arabia;@Qatar;@Jordan;@Ghana')
+      const queries = (process.env.JOOBLE_QUERIES || (config.market.join() === 'EG' ? '@Cairo;@Giza;@Alexandria;@Egypt' : '@Egypt;@Nigeria;@Kenya;@South Africa;@Morocco;@United Arab Emirates;@Saudi Arabia;@Qatar;@Jordan;@Ghana'))
         .split(';').map((q) => q.split('@')).filter((q) => q.length === 2);
       const out = [];
       for (const [keywords, location] of queries) {

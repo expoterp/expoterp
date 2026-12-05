@@ -19,6 +19,24 @@ const purge = () => db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(
 purge();
 setInterval(purge, 864e5).unref();
 
+// Built-in robot: imports every enabled source and the watch list on its own, every AUTO_INGEST_HOURS
+// (default 6). No cron or second server needed, so the site keeps filling itself with no one at the keyboard.
+if (config.autoIngestHours > 0) {
+  const { runAll } = require('./ingest/pipeline');
+  let running = false;
+  const tick = async () => {
+    if (running) return;
+    running = true;
+    try {
+      const results = await runAll(db);
+      if (results.length) console.log(`[auto] ${results.map((r) => `${r.source}: +${r.imported || 0}${r.error ? ' FAILED' : ''}`).join('; ')}`);
+      await require('./alerts').runDigest(db);
+    } catch (e) { console.error('[auto] run failed:', e.message); } finally { running = false; }
+  };
+  setTimeout(tick, 60e3).unref();
+  setInterval(tick, config.autoIngestHours * 3600e3).unref();
+}
+
 createApp(db).listen(config.port, () => {
   console.log(`${config.brand.name} listening on ${config.baseUrl} (port ${config.port})`);
 });

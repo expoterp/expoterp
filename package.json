@@ -15,10 +15,17 @@
     "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",
     "alerts": "node --disable-warning=ExperimentalWarning scripts/send-alerts.js",
     "ingest": "node --disable-warning=ExperimentalWarning src/ingest/run.js",
-    "test": "NODE_ENV=test node --disable-warning=ExperimentalWarning --test \"test/**/*.test.js\""
+    "test": "NODE_ENV=test MARKET=ALL node --disable-warning=ExperimentalWarning --test \"test/**/*.test.js\""
   },
   "license": "UNLICENSED",
   "dependencies": {
-    "express": "^5.3.0"
+    "@napi-rs/canvas": "^1.2.1",
+    "@tesseract.js-data/ara": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/fra": "^1.0.0",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0"
   }
 }

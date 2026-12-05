@@ -2,6 +2,11 @@
 // Strings for account, alerts, talent search and payments. Arabic and French need native review.
 module.exports = {
   en: {
+    ads_t: 'Publish ads', ads_help: 'Paste ads, or upload a newspaper page (PDF or photo). Each ad is read, checked for age limits and scam signs, and published automatically. Only the job facts are published, with the source named; the scan itself is not stored.',
+    ads_text: 'Paste one or more ads', ads_file: 'Or upload a PDF or photo (max 15 MB)', ads_source: 'Source (e.g. newspaper name and date)', ads_go: 'Read and publish',
+    ads_result: 'Result', ads_found: 'Ads found', ads_published: 'Published', ads_notads: 'Not job ads', ads_nocontact: 'No way to apply (skipped)', ads_age: 'Excluded: age limit', ads_scam: 'Excluded: possible scam', ads_dupes: 'Already on the site',
+    ads_empty: 'Paste text or choose a file.', ads_failed: 'Could not read this file', how_apply: 'How to apply', source_label: 'Source', restore: 'Restore', hidden_jobs: 'Hidden automatically after reports',
+    print_note: 'Summarised from a published advertisement. Check the details with the employer before you apply, and never pay anyone to get a job.',
     forgot: 'Forgot your password?', forgot_t: 'Reset your password', forgot_help: 'Enter your email. If an account exists, we will send a link to choose a new password.',
     forgot_sent: 'If an account exists for that email, a reset link is on its way. Check your inbox and spam folder.',
     reset_t: 'Choose a new password', reset_bad: 'This link is invalid or has expired. Please ask for a new one.', reset_done: 'Your password has been changed. Please sign in.',
@@ -24,6 +29,11 @@ module.exports = {
     verify_company: 'Verify company', verified: 'Verified', pending_companies: 'Companies waiting for verification',
   },
   ar: {
+    ads_t: 'نشر إعلانات', ads_help: 'الصق الإعلانات أو ارفع صفحة جريدة (PDF أو صورة). يُقرأ كل إعلان ويُفحص من شروط السن وعلامات النصب ثم يُنشر تلقائيًا. تُنشر بيانات الوظيفة فقط مع ذكر المصدر، ولا تُحفظ الصورة نفسها.',
+    ads_text: 'الصق إعلانًا أو أكثر', ads_file: 'أو ارفع ملف PDF أو صورة (حتى 15 ميجابايت)', ads_source: 'المصدر (مثل اسم الجريدة والتاريخ)', ads_go: 'اقرأ وانشر',
+    ads_result: 'النتيجة', ads_found: 'إعلانات وُجدت', ads_published: 'نُشرت', ads_notads: 'ليست إعلانات وظائف', ads_nocontact: 'بلا وسيلة للتقديم (تم تخطيها)', ads_age: 'استُبعدت: شرط سن', ads_scam: 'استُبعدت: احتمال نصب', ads_dupes: 'موجودة بالفعل',
+    ads_empty: 'الصق نصًا أو اختر ملفًا.', ads_failed: 'تعذّرت قراءة الملف', how_apply: 'طريقة التقديم', source_label: 'المصدر', restore: 'استرجاع', hidden_jobs: 'أُخفيت تلقائيًا بعد البلاغات',
+    print_note: 'ملخص من إعلان منشور. تأكد من التفاصيل مع صاحب العمل قبل التقديم، ولا تدفع أي مبلغ لأي شخص مقابل وظيفة.',
     forgot: 'نسيت كلمة المرور؟', forgot_t: 'إعادة تعيين كلمة المرور', forgot_help: 'أدخل بريدك الإلكتروني. إذا كان هناك حساب، سنرسل رابطاً لاختيار كلمة مرور جديدة.',
     forgot_sent: 'إذا كان هناك حساب بهذا البريد، فرابط إعادة التعيين في الطريق. تحقق من البريد الوارد ومجلد الرسائل غير المرغوب فيها.',
     reset_t: 'اختر كلمة مرور جديدة', reset_bad: 'هذا الرابط غير صالح أو منتهي الصلاحية. اطلب رابطاً جديداً.', reset_done: 'تم تغيير كلمة المرور. سجّل الدخول.',
@@ -46,6 +56,11 @@ module.exports = {
     verify_company: 'توثيق الشركة', verified: 'موثقة', pending_companies: 'شركات بانتظار التوثيق',
   },
   fr: {
+    ads_t: 'Publier des annonces', ads_help: "Collez des annonces ou importez une page de journal (PDF ou photo). Chaque annonce est lue, vérifiée (limite d'âge, arnaque) et publiée automatiquement.",
+    ads_text: 'Collez une ou plusieurs annonces', ads_file: 'Ou importez un PDF ou une photo (15 Mo max)', ads_source: 'Source (journal et date)', ads_go: 'Lire et publier',
+    ads_result: 'Résultat', ads_found: 'Annonces trouvées', ads_published: 'Publiées', ads_notads: "Pas des offres d'emploi", ads_nocontact: 'Sans moyen de postuler', ads_age: "Exclues : limite d'âge", ads_scam: 'Exclues : arnaque possible', ads_dupes: 'Déjà présentes',
+    ads_empty: 'Collez du texte ou choisissez un fichier.', ads_failed: 'Lecture impossible', how_apply: 'Comment postuler', source_label: 'Source', restore: 'Restaurer', hidden_jobs: 'Masquées automatiquement après signalements',
+    print_note: "Résumé d'une annonce publiée. Vérifiez auprès de l'employeur et ne payez jamais pour obtenir un emploi.",
     forgot: 'Mot de passe oublié ?', forgot_t: 'Réinitialiser le mot de passe', forgot_help: 'Saisissez votre e-mail. Si un compte existe, nous enverrons un lien pour choisir un nouveau mot de passe.',
     forgot_sent: 'Si un compte existe pour cet e-mail, un lien est en route. Vérifiez votre boîte de réception et vos spams.',
     reset_t: 'Choisir un nouveau mot de passe', reset_bad: 'Ce lien est invalide ou expiré. Demandez-en un nouveau.', reset_done: 'Votre mot de passe a été changé. Connectez-vous.',

@@ -32,6 +32,15 @@ module.exports = {
   sessionSecret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
   sessionDays: 30,
   pageSize: 20,
-  languages: ['en', 'ar', 'fr'],
+  // MARKET: comma-separated ISO country codes the site serves. Default: Egypt only.
+  // Set MARKET=ALL to serve every country in i18n.js (Africa + Middle East).
+  market: (process.env.MARKET || 'EG').toUpperCase() === 'ALL' ? [] : (process.env.MARKET || 'EG').toUpperCase().split(',').map((s) => s.trim()).filter(Boolean),
+  languages: (process.env.MARKET || 'EG').toUpperCase() === 'EG' ? ['ar', 'en'] : ['en', 'ar', 'fr'],
+  defaultLang: (process.env.MARKET || 'EG').toUpperCase() === 'EG' ? 'ar' : 'en',
+  defaultCurrency: (process.env.MARKET || 'EG').toUpperCase() === 'EG' ? 'EGP' : '',
+  // Automatic publishing, no manual review: what the robots may do on their own.
+  autoIngestHours: Number(process.env.AUTO_INGEST_HOURS ?? (process.env.NODE_ENV === 'test' ? 0 : 6)),
+  autoTrustEmployers: process.env.AUTO_TRUST_EMPLOYERS === '1',
+  reportHideThreshold: Number(process.env.REPORT_HIDE_THRESHOLD) || 3,
   rtlLanguages: ['ar'],
 };
