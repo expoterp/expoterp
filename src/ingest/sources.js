@@ -36,6 +36,26 @@ for (const [k, v] of Object.entries({
 const NAME_PATTERNS = [...NAME_TO_CODE].filter(([k]) => k.length > 2).sort((a, b) => b[0].length - a[0].length)
   .map(([name, code]) => [new RegExp(`(?<![\\p{L}\\p{M}])(?:[وبل]|ال)?${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}])`, 'u'), code]);
 
+const COUNTRY_NAMES = new Set();
+for (const lang of ['en', 'fr', 'ar']) for (const code of ALL_COUNTRIES) COUNTRY_NAMES.add(countryName(code, lang).toLowerCase());
+
+/** The first city (not country) named in the text, as written there; '' if none. */
+function locateCity(text) {
+  const s = String(text || '');
+  const low = s.toLowerCase();
+  for (const [re, code] of NAME_PATTERNS) {
+    const m = low.match(re);
+    if (!m) continue;
+    const name = m[0].replace(/^(?:[وبل]|ال)(?=ال)|^[وبل](?=\p{L}{3,})/u, '');
+    const plain = name.replace(/^(?:[وبل])/, '');
+    if (COUNTRY_NAMES.has(name) || COUNTRY_NAMES.has(plain) || ['uae', 'ksa'].includes(name)) continue;
+    const original = s.slice(m.index, m.index + m[0].length);
+    const known = NAME_TO_CODE.has(original.toLowerCase()) ? original : original.slice(original.length - [...NAME_TO_CODE.keys()].find((k) => original.toLowerCase().endsWith(k) && NAME_TO_CODE.get(k) === code).length);
+    return known.replace(/(^|\s)(\p{Ll})/gu, (x, a, b) => a + b.toUpperCase());
+  }
+  return '';
+}
+
 function locateCountry(text) {
   const s = String(text || '').toLowerCase();
   if (!s) return null;
@@ -170,4 +190,4 @@ function activeSources() {
   return Object.entries(sources).filter(([key, s]) => wanted.includes(key) && s.enabled());
 }
 
-module.exports = { sources, activeSources, locateCountry, remoteEligible, workType, http };
+module.exports = { locateCity, sources, activeSources, locateCountry, remoteEligible, workType, http };

@@ -30,7 +30,31 @@ if (process.argv.includes('--demo')) {
     console.error('Refusing to add demo data in production.');
     process.exit(1);
   }
-  const demo = [
+  const egyptDemo = [
+    { company: 'شركة النيل للصناعات الغذائية (تجريبية)', country: 'EG', jobs: [
+      { title: 'مدير مصنع', city: 'العاشر من رمضان', work_type: 'full_time', min: 15, smin: 45000, smax: 65000, cur: 'EGP',
+        d: 'إدارة خطوط الإنتاج وفريق من ١٢٠ عاملًا، ومتابعة الجودة والسلامة.\n\nنقدّر الخبرة الطويلة في التصنيع الغذائي. بيئة عمل مستقرة وتأمين طبي.' },
+      { title: 'مستشار جودة (دوام جزئي)', city: 'القاهرة', work_type: 'part_time', min: 20,
+        d: 'يومان في الأسبوع لمراجعة أنظمة الأيزو وتدريب الفريق.\n\nمناسب لأصحاب الخبرة الذين يفضلون جدولًا مخففًا.' },
+    ] },
+    { company: 'Delta Health Partners (demo)', country: 'EG', jobs: [
+      { title: 'Hospital Administration Consultant', city: 'Cairo', work_type: 'consulting', min: 15, smin: 60000, smax: 90000, cur: 'EGP',
+        d: 'Advise our leadership on hospital operations and accreditation.\n\nThree-month engagement, renewable.' },
+      { title: 'Clinical Mentor (Nursing)', city: 'Alexandria', work_type: 'flexible', min: 20,
+        d: 'Mentor junior nurses on the ward. Flexible hours, chosen by you.' },
+    ] },
+    { company: 'مكتب الأمانة للمحاسبة (تجريبي)', country: 'EG', jobs: [
+      { title: 'محاسب أول', city: 'الجيزة', work_type: 'full_time', min: 10, smin: 18000, smax: 25000, cur: 'EGP',
+        d: 'إعداد القوائم المالية والإقرارات الضريبية لعملاء المكتب.\n\nخبرة في المعايير المصرية ونظام الفاتورة الإلكترونية.' },
+      { title: 'Remote Bookkeeper (Arabic / English)', city: '', work_type: 'part_time', min: 5, remote: 1,
+        d: 'Keep the books for small clients. Fully remote, 20 hours a week.' },
+    ] },
+    { company: 'مدارس المستقبل (تجريبية)', country: 'EG', jobs: [
+      { title: 'موجّه تربوي أول', city: 'المنصورة', work_type: 'full_time', min: 15,
+        d: 'متابعة المعلمين وتطوير خطط التدريس. نرحب بأصحاب الخبرة الطويلة في التعليم.' },
+    ] },
+  ];
+  const demo = config.market.join() === 'EG' ? egyptDemo : [
     { company: 'Demo Logistics Co. (fictional)', country: 'KE', jobs: [
       { title: 'Senior Fleet Operations Manager', city: 'Nairobi', work_type: 'full_time', min: 12, smin: 250000, smax: 350000, cur: 'KES',
         d: 'Lead a team of 40 drivers and dispatchers across East Africa.\n\nWe value long experience in logistics, safety and people management. Flexible start dates available.' },
@@ -75,7 +99,24 @@ if (process.argv.includes('--demo')) {
     });
     const seeker = ensureUser('seeker@demo.local', 'demo-password-123', 'seeker', 'Demo Job Seeker');
     db.prepare(`INSERT OR IGNORE INTO seeker_profiles (user_id, headline, country, city, years_experience, skills, languages, work_types)
-      VALUES (?, 'Operations director, 25 years in logistics', 'KE', 'Nairobi', 25, 'Operations, Logistics, Team leadership, Budgeting', 'English, Swahili', 'full_time,consulting')`).run(seeker);
+      VALUES (?, ?, ?, ?, 25, ?, ?, 'full_time,consulting')`).run(seeker, ...(config.market.join() === 'EG'
+      ? ['مدير عمليات، ٢٥ سنة خبرة في اللوجستيات', 'EG', 'القاهرة', 'العمليات، اللوجستيات، قيادة الفرق، الميزانيات', 'العربية، الإنجليزية']
+      : ['Operations director, 25 years in logistics', 'KE', 'Nairobi', 'Operations, Logistics, Team leadership, Budgeting', 'English, Swahili']));
   });
+  if (config.market.join() === 'EG') {
+    // Fictional newspaper classifieds, published through the same automatic reader the owner uses.
+    const r = require('../src/ads/publish').publishText(db, `مطلوب سائق خاص
+شركة نقل (تجريبية) بمدينة نصر تطلب سائق خبرة ٢٠ سنة ورخصة مهنية. للتواصل: ٠١٠٠٠٠٠٠٠٠١
+
+مطلوب أمين مخزن
+مصنع ملابس (تجريبي) بالعاشر من رمضان يطلب أمين مخزن ذو خبرة. للتقديم: jobs@demo-factory.example
+
+مطلوب مندوبين مبيعات
+شركة (تجريبية) بالجيزة. رسوم تسجيل ٣٠٠ جنيه فودافون كاش. للتواصل ٠١١٠٠٠٠٠٠٠٢
+
+SECURITY SUPERVISOR WANTED
+Demo Mall in New Cairo seeks an experienced security supervisor, age 25-35 only. Call 01200000003`, { source: 'الوسيط (إعلانات تجريبية)', sourceRef: 'الوسيط (إعلانات تجريبية)' });
+    console.log(`Demo newspaper ads: ${r.imported} published, ${r.excludedScam} blocked as scam, ${r.excludedAge} blocked for age limit`);
+  }
   console.log('Demo data added. Demo logins: employer1@demo.local / seeker@demo.local, password demo-password-123');
 }

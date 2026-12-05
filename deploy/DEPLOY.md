@@ -1,4 +1,4 @@
-# Deploying EverAble
+# Deploying Lessa Shaghal
 
 ## Fastest: free public preview on Render (about 15 minutes, no domain, no server)
 
@@ -6,8 +6,8 @@ For showing the product to investors, partners and testers. **Not for real users
 
 1. Sign up at render.com with your GitHub account, and allow Render to access the `expoterp/expoterp` repository.
 2. In Render, choose **New → Blueprint**, pick the repository and the branch that contains `render.yaml`, then click **Apply**.
-3. Wait for the build (several minutes). Your site is at `https://everable.onrender.com`, or a similar name if that one is taken.
-4. The admin password is in Render → your service → **Environment** (`ADMIN_PASSWORD`). Log in as `admin@everable.demo`.
+3. Wait for the build (several minutes). Your site is at `https://lessashaghal.onrender.com`, or a similar name if that one is taken.
+4. The admin password is in Render → your service → **Environment** (`ADMIN_PASSWORD`). Log in as `admin@lessashaghal.demo`.
 
 Demo logins for visitors: `seeker@demo.local` and `employer1@demo.local`, password `demo-password-123`.
 
@@ -25,7 +25,7 @@ One small Linux server runs everything: the app, automatic HTTPS (Caddy with fre
 
 | Item | Notes |
 |---|---|
-| Domain name | For example everable.com. Check availability. Typically about 10–20 USD a year (verify) |
+| Domain name | For example lessashaghal.com. Check availability. Typically about 10–20 USD a year (verify) |
 | Linux server (VPS) | 1 vCPU, 1–2 GB RAM, 20+ GB disk, Ubuntu 24.04. Providers include Hetzner, DigitalOcean, Vultr and Linode. Small servers usually cost a few USD a month (verify current prices) |
 | Email service | Resend or Brevo. Both have offered free tiers with daily limits (verify) |
 | Paystack account | Free to open; fees are charged per transaction (verify). Needs a registered business to go live |
@@ -40,7 +40,7 @@ apt update && apt -y upgrade
 curl -fsSL https://get.docker.com | sh          # official Docker install script
 ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw --force enable
 
-git clone <your-repo-url> everable && cd everable
+git clone <your-repo-url> lessashaghal && cd lessashaghal
 cp .env.example .env
 nano .env
 ```
@@ -49,36 +49,36 @@ In `.env`, set at least:
 
 ```
 NODE_ENV=production
-BASE_URL=https://everable.com
-DOMAIN=everable.com
+BASE_URL=https://lessashaghal.com
+DOMAIN=lessashaghal.com
 SESSION_SECRET=<output of: openssl rand -hex 32>
 DB_PATH=/app/data/app.db
-SUPPORT_EMAIL=support@everable.com
+SUPPORT_EMAIL=support@lessashaghal.com
 ```
 
 ## 3. Point the domain at the server
 
 At your domain registrar, create:
-- an `A` record for `everable.com`, pointing to your server's IP address
-- an `A` record for `www.everable.com`, pointing to the same IP
+- an `A` record for `lessashaghal.com`, pointing to your server's IP address
+- an `A` record for `www.lessashaghal.com`, pointing to the same IP
 
-Wait until `ping everable.com` shows your server's IP. This can take minutes or hours.
+Wait until `ping lessashaghal.com` shows your server's IP. This can take minutes or hours.
 
 ## 4. Start
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d --build
 docker compose -f deploy/docker-compose.yml exec app sh -c \
-  "ADMIN_EMAIL=you@everable.com ADMIN_PASSWORD='a-very-long-password' npm run seed"
+  "ADMIN_EMAIL=you@lessashaghal.com ADMIN_PASSWORD='a-very-long-password' npm run seed"
 ```
 
-Open https://everable.com. Caddy fetches the certificate on the first visit.
+Open https://lessashaghal.com. Caddy fetches the certificate on the first visit.
 
 ## 5. Email (password reset, alerts, notifications)
 
 1. Create a Resend or Brevo account and add your domain.
 2. Add the DNS records they give you (SPF, DKIM, often DMARC). Without them, emails land in spam.
-3. In `.env` set `MAIL_PROVIDER=resend` (or `brevo`), the matching API key, and `MAIL_FROM=EverAble <no-reply@everable.com>`.
+3. In `.env` set `MAIL_PROVIDER=resend` (or `brevo`), the matching API key, and `MAIL_FROM=Lessa Shaghal <no-reply@lessashaghal.com>`.
 4. Restart: `docker compose -f deploy/docker-compose.yml up -d`.
 5. Test: use "Forgot your password?" with your own account.
 
@@ -88,7 +88,7 @@ Until this is set up, `MAIL_PROVIDER=log` prints emails to the app log (`docker 
 
 1. Open a Paystack account and complete business verification.
 2. In `.env` set `PAYSTACK_SECRET_KEY=sk_test_...`, `PAYMENT_CURRENCY` (for example NGN, GHS, ZAR or KES, whichever your account supports) and `FEATURE_PRICE` in the smallest unit (`1500000` = 15,000.00 NGN).
-3. In the Paystack dashboard, set the **webhook URL** to `https://everable.com/webhooks/paystack`.
+3. In the Paystack dashboard, set the **webhook URL** to `https://lessashaghal.com/webhooks/paystack`.
 4. Restart. Then, as an employer, open a job on your dashboard, choose "Feature this job", and pay with Paystack's test card.
 5. Confirm the job shows a gold border. Then switch to the `sk_live_` key.
 
@@ -104,7 +104,7 @@ The scheduler keeps the 14 newest backups inside the data volume. Also copy them
 
 ```bash
 # On your own computer, for example weekly. Find the exact volume path with: docker volume ls
-scp root@<server-ip>:/var/lib/docker/volumes/deploy_data/_data/backups/*.db ./everable-backups/
+scp root@<server-ip>:/var/lib/docker/volumes/deploy_data/_data/backups/*.db ./lessashaghal-backups/
 ```
 
 To **restore**: stop the app, copy a backup file over `app.db` in the data volume, and start the app again. Practise this once before you have real users.
@@ -112,7 +112,7 @@ To **restore**: stop the app, copy a backup file over `app.db` in the data volum
 ## 9. Updating
 
 ```bash
-cd everable && git pull
+cd lessashaghal && git pull
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
@@ -120,7 +120,7 @@ Database changes are applied automatically at startup (`migrate()` in `src/db.js
 
 ## 10. Monitoring
 
-- Use a free uptime monitor pointed at `https://everable.com/healthz`. Several services offer one; check their terms.
+- Use a free uptime monitor pointed at `https://lessashaghal.com/healthz`. Several services offer one; check their terms.
 - To see logs: `docker compose -f deploy/docker-compose.yml logs -f app scheduler`.
 
 ## Launch checklist

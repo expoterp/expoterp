@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Employer-connected sources: an employer on EverAble tells us where their jobs already live,
+ * Employer-connected sources: an employer on Lessa Shaghal tells us where their jobs already live,
  * and we import them automatically, so they never retype a job. Jobs are linked to the
  * employer's company (pledge badge shown) and still pass the age filter.
  *

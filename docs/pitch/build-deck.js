@@ -1,4 +1,4 @@
-// Generator for EverAble-investor-deck.pptx (needs: npm i pptxgenjs react react-dom react-icons sharp). Edit text here and re-run, or edit the deck directly.
+// Generator for Lessa Shaghal-investor-deck.pptx (needs: npm i pptxgenjs react react-dom react-icons sharp). Edit text here and re-run, or edit the deck directly.
 const pptxgen = require('pptxgenjs');
 const sharp = require('sharp');
 const React = require('react');
@@ -7,10 +7,10 @@ const fa = require('react-icons/fa6');
 const { applyTheme } = require(process.env.APPLY_THEME_PATH || './apply_theme.js');
 
 const REPO = '/home/user/expoterp';
-const OUT = `${REPO}/docs/pitch/EverAble-investor-deck.pptx`;
+const OUT = `${REPO}/docs/pitch/Lessa Shaghal-investor-deck.pptx`;
 
 const THEME = {
-  name: 'EverAble',
+  name: 'Lessa Shaghal',
   headFontFace: 'Arial',
   bodyFontFace: 'Calibri',
   colors: {
@@ -35,12 +35,12 @@ async function crop(file, h) {
   const pres = new pptxgen();
   pres.layout = 'LAYOUT_16x9'; // 10 x 5.625 in
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
-  pres.title = 'EverAble investor deck';
-  pres.author = 'EverAble';
+  pres.title = 'Lessa Shaghal investor deck';
+  pres.author = 'Lessa Shaghal';
   const C = pres.SchemeColor;
 
-  const logoWhite = `${REPO}/docs/brand/everable-logo-white.png`;
-  const logo = `${REPO}/docs/brand/everable-logo.png`;
+  const logoWhite = `${REPO}/docs/brand/lessashaghal-logo-white.png`;
+  const logo = `${REPO}/docs/brand/lessashaghal-logo.png`;
 
   // ---- Layouts ----
   pres.defineSlideMaster({
@@ -76,7 +76,7 @@ async function crop(file, h) {
   s.addImage({ path: logoWhite, x: 0.6, y: 0.8, w: 3.6, h: 0.77, objectName: 'logo' });
   s.addText('No age limit. Just ability.', { placeholder: 'title' });
   s.addText('The job platform for experienced professionals in Africa and the Middle East', { placeholder: 'body' });
-  s.addNotes('Open with the promise. EverAble connects experienced professionals, starting with people aged 40+, to employers who do not set age limits.');
+  s.addNotes('Open with the promise. Lessa Shaghal connects experienced professionals, starting with people aged 40+, to employers who do not set age limits.');
 
   // 2. Problem
   pres.addSection({ title: 'Problem and solution' });
@@ -98,7 +98,7 @@ async function crop(file, h) {
 
   // 3. Solution
   s = pres.addSlide({ masterName: 'Content', sectionTitle: 'Problem and solution' });
-  s.addText('EverAble removes the age barrier', { placeholder: 'title' });
+  s.addText('Lessa Shaghal removes the age barrier', { placeholder: 'title' });
   const pillars = [
     [fa.FaFilterCircleXmark, 'Age-limit filter', 'Every post and imported job is checked in English, French and Arabic. Age caps and age-coded wording are blocked.'],
     [fa.FaHandshake, 'Age-Inclusive Pledge', 'Employers must sign before posting and earn a visible badge. Violations can be reported in one click.'],
@@ -119,8 +119,8 @@ async function crop(file, h) {
   s.addText('A working product, in three languages', { placeholder: 'title' });
   const shotEn = await crop(`${REPO}/docs/screenshots/home-en.png`, 800);
   const shotAr = await crop(`${REPO}/docs/screenshots/jobs-ar.png`, 800);
-  s.addImage({ data: shotEn, x: 0.5, y: 1.3, w: 4.35, h: 2.72, objectName: 'English home page screenshot', altText: 'EverAble home page in English' });
-  s.addImage({ data: shotAr, x: 5.15, y: 1.3, w: 4.35, h: 2.72, objectName: 'Arabic jobs page screenshot', altText: 'EverAble job list in Arabic, right-to-left' });
+  s.addImage({ data: shotEn, x: 0.5, y: 1.3, w: 4.35, h: 2.72, objectName: 'English home page screenshot', altText: 'Lessa Shaghal home page in English' });
+  s.addImage({ data: shotAr, x: 5.15, y: 1.3, w: 4.35, h: 2.72, objectName: 'Arabic jobs page screenshot', altText: 'Lessa Shaghal job list in Arabic, right-to-left' });
   txt(s, 'English home page', { x: 0.5, y: 4.1, w: 4.35, h: 0.3, fontSize: 12, color: C.accent3 });
   txt(s, 'Arabic job search, right-to-left', { x: 5.15, y: 4.1, w: 4.35, h: 0.3, fontSize: 12, color: C.accent3 });
   txt(s, 'Live features: search, apply, alerts, employer dashboard, talent search, moderation, Paystack payments. 43 automated tests.', { x: 0.5, y: 4.5, w: 9, h: 0.5, fontSize: 14, color: C.text1 });
@@ -182,11 +182,11 @@ async function crop(file, h) {
 
   // 8. Competition
   s = pres.addSlide({ masterName: 'Content', sectionTitle: 'Business' });
-  s.addText('Where EverAble fits', { placeholder: 'title' });
+  s.addText('Where Lessa Shaghal fits', { placeholder: 'title' });
   const head = (t) => ({ text: t, options: { bold: true, color: HEX.white, fill: { color: HEX.teal }, fontSize: 14, valign: 'middle' } });
   const cell = (t, o = {}) => ({ text: t, options: { fontSize: 13, color: HEX.ink, valign: 'middle', ...o } });
   s.addTable([
-    [head(''), head('General job boards in the region'), head('Older-worker boards (US, UK)'), head('EverAble')],
+    [head(''), head('General job boards in the region'), head('Older-worker boards (US, UK)'), head('Lessa Shaghal')],
     [cell('Focus on Africa and Middle East', { bold: true }), cell('Yes'), cell('No'), cell('Yes', { bold: true, color: HEX.teal })],
     [cell('Blocks age-capped ads', { bold: true }), cell('Not that we know of (verify)'), cell('Varies'), cell('Yes, automatically in EN/FR/AR', { bold: true, color: HEX.teal })],
     [cell('Employer age pledge', { bold: true }), cell('No (verify)'), cell('Some, e.g. AARP'), cell('Required to post', { bold: true, color: HEX.teal })],

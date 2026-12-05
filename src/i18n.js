@@ -153,6 +153,13 @@ const COUNTRIES = MARKET.length ? ALL_COUNTRIES.filter((c) => MARKET.includes(c)
 
 const WORK_TYPES = ['full_time', 'part_time', 'contract', 'consulting', 'flexible', 'volunteer'];
 
+// Egypt-only deployments describe the market as Egypt, not the whole region.
+if (MARKET.join() === 'EG') {
+  STRINGS.en.hero_sub = 'Jobs in every governorate of Egypt, from employers who do not set age limits. Free for job seekers, always.';
+  STRINGS.ar.hero_title = 'خبرتك هي قوتك.';
+  STRINGS.ar.hero_sub = 'وظايف في كل محافظات مصر، من أصحاب شغل مش بيحطوا شرط سن. مجاني للباحثين عن عمل، دايمًا.';
+}
+
 function translator(lang) {
   const dict = STRINGS[lang] || STRINGS.en;
   return (key) => dict[key] ?? STRINGS.en[key] ?? key;

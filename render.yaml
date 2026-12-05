@@ -5,7 +5,7 @@
 # For real users: change plan to a paid instance, add the disk block below, and set DEMO_MODE to "0".
 services:
   - type: web
-    name: everable
+    name: lessashaghal
     runtime: docker
     plan: free
     healthCheckPath: /healthz
@@ -17,13 +17,13 @@ services:
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_EMAIL
-        value: admin@everable.demo
+        value: admin@lessashaghal.demo
       - key: ADMIN_PASSWORD
         generateValue: true
       - key: DB_PATH
         value: /app/data/app.db
     # Persistent storage (paid instances only, verify):
     # disk:
-    #   name: everable-data
+    #   name: lessashaghal-data
     #   mountPath: /app/data
     #   sizeGB: 1

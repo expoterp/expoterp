@@ -12,10 +12,12 @@ if (isProd && !process.env.SESSION_SECRET) {
 
 module.exports = {
   brand: {
-    name: process.env.BRAND_NAME || 'EverAble',
+    name: process.env.BRAND_NAME || 'Lessa Shaghal',
+    // Shown in the header for each language. "لسه شغّال" is Egyptian Arabic for "still working / still going strong".
+    localName: { ar: process.env.BRAND_NAME_AR || 'لسه شغّال', en: process.env.BRAND_NAME || 'Lessa Shaghal', fr: process.env.BRAND_NAME || 'Lessa Shaghal' },
     tagline: {
-      en: 'No age limit. Just ability.',
-      ar: 'لا حدّ للعمر. المهم القدرة.',
+      en: 'Experience has no age limit.',
+      ar: 'الخبرة ملهاش سن.',
       fr: "Pas de limite d'âge. Seulement le talent.",
     },
     supportEmail: process.env.SUPPORT_EMAIL || 'support@example.com',

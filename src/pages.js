@@ -14,7 +14,7 @@ module.exports = {
   about: () => ({
     title: 'About',
     body: html`
-      <p>${config.brand.name} is a job platform for experienced professionals, with a focus on people aged 40 and over in Africa and the Middle East.</p>
+      <p>${config.brand.name} (لسه شغّال, Egyptian Arabic for "still working") is a job platform for experienced professionals, with a focus on people aged 40 and over${egypt ? ' in Egypt' : ' in Africa and the Middle East'}.</p>
       <p>Many job adverts in the region still set upper age limits such as "under 35". We do not publish them. Every job posted on ${config.brand.name}, and every job imported from partner feeds, is checked automatically for age limits and age-biased wording in English, French and Arabic. Job seekers can report anything we miss.</p>
       <p>Job seekers use ${config.brand.name} for free. Employers can post jobs for free after signing the Age-Inclusive Pledge.</p>
       <p>Contact: <a href="mailto:${config.brand.supportEmail}">${config.brand.supportEmail}</a></p>`,

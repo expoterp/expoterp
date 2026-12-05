@@ -5,7 +5,7 @@
  * Rule-based and free: no AI service. It will make mistakes on unusual layouts.
  */
 const crypto = require('node:crypto');
-const { locateCountry, workType } = require('../ingest/sources');
+const { locateCountry, locateCity, workType } = require('../ingest/sources');
 
 const DIGITS = { '٠': 0, '١': 1, '٢': 2, '٣': 3, '٤': 4, '٥': 5, '٦': 6, '٧': 7, '٨': 8, '٩': 9, '۰': 0, '۱': 1, '۲': 2, '۳': 3, '۴': 4, '۵': 5, '۶': 6, '۷': 7, '۸': 8, '۹': 9 };
 const westernDigits = (s) => String(s).replace(/[٠-٩۰-۹]/g, (d) => DIGITS[d]);
@@ -134,7 +134,7 @@ function extractAd(text) {
     title: findTitle(lines, t),
     company: findCompany(t),
     country: country || 'WW',
-    city: cityMatch && locateCountry(cityMatch[1]) ? cityMatch[1] : '',
+    city: locateCity(t) || (cityMatch && locateCountry(cityMatch[1]) ? cityMatch[1] : ''),
     remote: /\bremote\b|à\s+distance|عن\s+بعد/i.test(t) ? 1 : 0,
     work_type: workType(/part[\s-]?time|temps\s+partiel|دوام\s+جزئي/i.test(t) ? 'part' : /contract|contrat|CDD|عقد/i.test(t) ? 'contract' : ''),
     description,

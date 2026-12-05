@@ -1,22 +1,22 @@
-# EverAble brand guide
+# Lessa Shaghal brand guide
 
-![Brand board](everable-brand-board.png)
+![Brand board](lessashaghal-brand-board.png)
 
 ## Logo files
 
 | File | Use |
 |---|---|
-| `everable-logo.svg` / `.png` | Default, on white or light backgrounds |
-| `everable-logo-white.svg` / `.png` | On teal or dark backgrounds |
-| `everable-logo-black.svg` | One-colour printing (stamps, fax, newspaper) |
-| `everable-logo-tagline.svg` / `.png` | Website hero, slides, posters |
-| `everable-icon.svg`, `-192.png`, `-512.png` | App icon, favicon, social media profile picture |
+| `lessashaghal-logo.svg` / `.png` | Default, on white or light backgrounds |
+| `lessashaghal-logo-white.svg` / `.png` | On teal or dark backgrounds |
+| `lessashaghal-logo-black.svg` | One-colour printing (stamps, fax, newspaper) |
+| `lessashaghal-logo-tagline.svg` / `.png` | Website hero, slides, posters |
+| `lessashaghal-icon.svg`, `-192.png`, `-512.png` | App icon, favicon, social media profile picture |
 
-The SVG files contain text converted to outlines, so they display the same everywhere without fonts installed. To regenerate them: `python3 scripts/brand/make_logos.py <path-to-Inter-fonts> docs/brand` (needs `pip install fonttools`).
+The SVG files contain text converted to outlines, so they display the same everywhere without fonts installed. To regenerate them: `python3 scripts/brand/make_logos.py <Inter-font-dir> <Cairo-font-dir> docs/brand` (needs `pip install fonttools uharfbuzz`; Cairo-ExtraBold.ttf from the free Cairo font).
 
-**The mark:** a rounded "E" with three bars, like steps, and a gold dot. The dot stands for the spark of experience that stays on.
+**The mark:** a rounded square with a white "L" (for Lessa) that rises like a step, and a gold dot: the spark that is still on ("lessa shaghal" = "still working").
 
-**Wordmark:** "Ever" in deep teal and "Able" in teal (gold on dark backgrounds), so "Able" is emphasized.
+**Wordmark:** "Lessa Shaghal" over "لسه شغّال". The first word in deep teal, the second in teal (gold on dark backgrounds). Tagline: "الخبرة ملهاش سن" / "Experience has no age limit."
 
 **Clear space:** leave at least the height of the gold dot ×2 around the logo. **Minimum size:** 24px for the icon, 120px wide for the full logo.
 
@@ -37,7 +37,7 @@ The contrast ratios were computed with the WCAG 2 formula for these hex values.
 ## Type
 
 - **Inter / Inter Display** (SIL Open Font License: free, including commercial use). Bold for headings, Regular for text.
-- **Arabic:** Noto Naskh Arabic or Noto Kufi Arabic (SIL OFL).
+- **Arabic:** Cairo (SIL OFL) for the logo; Noto Naskh Arabic for long text.
 - On the website, body text is at least 18px. Our audience reads better with larger text.
 
 **An Arabic wordmark is not yet designed.** A direct transliteration (إيفر إيبل) reads awkwardly, so ask an Arabic-speaking designer for a version, or keep the Latin wordmark, as many regional brands do.

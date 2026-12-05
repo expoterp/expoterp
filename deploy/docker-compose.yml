@@ -34,7 +34,7 @@ services:
       - "80:80"
       - "443:443"
     environment:
-      - DOMAIN=${DOMAIN:?Set DOMAIN, e.g. DOMAIN=everable.com}
+      - DOMAIN=${DOMAIN:?Set DOMAIN, e.g. DOMAIN=lessashaghal.com}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

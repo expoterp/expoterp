@@ -1,7 +1,7 @@
 'use strict';
 const config = require('./config');
 const { html, raw } = require('./html');
-const { countryName, sortedCountries, WORK_TYPES } = require('./i18n');
+const { countryName, sortedCountries, WORK_TYPES, COUNTRIES } = require('./i18n');
 
 // ---------- helpers ----------
 
@@ -19,6 +19,12 @@ function fmtSalary(job, lang) {
 }
 
 const csrfField = (ctx) => html`<input type="hidden" name="_csrf" value="${ctx.csrf}">`;
+
+// Single-country sites (Egypt by default) hide the country picker entirely.
+const singleCountry = () => COUNTRIES.length === 1;
+const countryField = (ctx, label, name, selected, opts) => (singleCountry()
+  ? html`<input type="hidden" name="${name}" value="${opts.anyLabel ? '' : COUNTRIES[0]}">`
+  : html`<label for="${name}">${label}</label>${countrySelect(ctx, name, selected, opts)}`);
 
 function countrySelect(ctx, name, selected, { anyLabel, required } = {}) {
   return html`<select id="${name}" name="${name}" ${required ? raw('required') : ''}>
@@ -45,7 +51,7 @@ function flash(ctx) {
 function layout(ctx, { title, body, description, head }) {
   const { t, lang, user } = ctx;
   const dir = config.rtlLanguages.includes(lang) ? 'rtl' : 'ltr';
-  const brand = config.brand.name;
+  const brand = config.brand.localName?.[lang] || config.brand.name;
   const langLinks = config.languages.map((l) => html`<a href="/lang/${l}?next=${encodeURIComponent(ctx.path)}" lang="${l}" ${l === lang ? raw('aria-current="true"') : ''}>${{ en: 'English', ar: 'العربية', fr: 'Français' }[l]}</a>`);
   return html`<!DOCTYPE html>
 <html lang="${lang}" dir="${dir}">
@@ -142,7 +148,7 @@ function searchForm(ctx, q = {}) {
   const { t } = ctx;
   return html`<form class="search" method="get" action="/jobs" role="search">
     <div class="field grow"><label for="q">${t('search_q')}</label><input id="q" name="q" value="${q.q || ''}" type="search" autocomplete="off"></div>
-    <div class="field"><label for="country">${t('search_country')}</label>${countrySelect(ctx, 'country', q.country, { anyLabel: t('search_any_country') })}</div>
+    ${singleCountry() ? '' : html`<div class="field"><label for="country">${t('search_country')}</label>${countrySelect(ctx, 'country', q.country, { anyLabel: t('search_any_country') })}</div>`}
     <div class="field"><label for="type">${t('search_type')}</label>${workTypeSelect(ctx, 'type', q.type, t('search_any_type'))}</div>
     <div class="field check"><label><input type="checkbox" name="remote" value="1" ${q.remote ? raw('checked') : ''}> ${t('search_remote')}</label></div>
     <div class="field"><button class="btn">${t('search_btn')}</button></div>
@@ -162,7 +168,7 @@ function home(ctx, { stats, featured, latest }) {
       <ul class="stats" aria-label="Statistics">
         <li><strong>${stats.jobs}</strong> ${t('stat_jobs')}</li>
         <li><strong>${stats.employers}</strong> ${t('stat_employers')}</li>
-        <li><strong>${stats.countries}</strong> ${t('stat_countries')}</li>
+        ${singleCountry() ? '' : html`<li><strong>${stats.countries}</strong> ${t('stat_countries')}</li>`}
       </ul>
     </section>
     ${featured.length ? html`<section><h2>${t('featured')}</h2><div class="grid">${featured.map((j) => jobCard(ctx, j))}</div></section>` : ''}
@@ -255,7 +261,8 @@ function jobDetail(ctx, { job, applied, saved }) {
       </dl>
       ${job.status !== 'open' ? html`<p class="flash flash-info">${t('closed')}</p>` : ''}
       <div class="description">${job.description.split(/\n{2,}/).map((p) => html`<p>${p}</p>`)}</div>
-      ${!isDirect ? html`<p class="muted small">${t('imported_note')} (${t('via')} ${job.source_ref || job.source})</p>` : ''}
+      ${!isDirect && !job.apply_contact ? html`<p class="muted small">${t('imported_note')} (${t('via')} ${job.source_ref || job.source})</p>` : ''}
+      ${job.apply_contact ? html`<p class="muted small">${t('source_label')}: ${job.source_ref || job.source}</p>` : ''}
       ${job.apply_contact ? html`<p class="flash flash-info small">${t('print_note')}</p>` : ''}
 
       <div class="actions">
@@ -357,7 +364,7 @@ function profile(ctx, { p }) {
     <h1>${t('nav_profile')}</h1>
     <form method="post" action="/profile" class="stack">${csrfField(ctx)}
       <label for="headline">${t('headline')}</label><input id="headline" name="headline" maxlength="140" value="${p.headline}">
-      <label for="country">${t('country')}</label>${countrySelect(ctx, 'country', p.country, { anyLabel: '—' })}
+      ${countryField(ctx, t('country'), 'country', p.country, { anyLabel: '—' })}
       <label for="city">${t('city')}</label><input id="city" name="city" maxlength="80" value="${p.city}">
       <label for="years_experience">${t('years_exp')}</label><input id="years_experience" name="years_experience" type="number" min="0" max="70" value="${p.years_experience}">
       <label for="skills">${t('skills')}</label><input id="skills" name="skills" maxlength="500" value="${p.skills}">
@@ -463,7 +470,7 @@ function newJob(ctx, { error, matches = [], values = {}, needsPledge }) {
     <form method="post" action="/employer/jobs" class="stack">${csrfField(ctx)}
       <label for="title">${t('job_title')}</label><input id="title" name="title" required maxlength="140" value="${values.title || ''}">
       <label for="description">${t('job_desc')}</label><textarea id="description" name="description" required rows="12" maxlength="15000">${values.description || ''}</textarea>
-      <label for="country">${t('country')}</label>${countrySelect(ctx, 'country', values.country, { required: true })}
+      ${countryField(ctx, t('country'), 'country', values.country, { required: true })}
       <label for="city">${t('city')}</label><input id="city" name="city" maxlength="80" value="${values.city || ''}">
       <label for="work_type">${t('work_type')}</label>${workTypeSelect(ctx, 'work_type', values.work_type || 'full_time')}
       <label class="check"><input type="checkbox" name="remote" value="1" ${values.remote ? raw('checked') : ''}> ${t('is_remote')}</label>
@@ -575,7 +582,7 @@ function errorPage(ctx, { status, message }) {
   return layout(ctx, { title: String(status), body: html`<div class="narrow"><h1>${status}</h1><p>${message}</p><p><a href="/">←</a></p></div>` });
 }
 
-module.exports = { layout,
+module.exports = { layout, singleCountry,
   csrfField, countrySelect, workTypeSelect, jobCard, fmtDate, fmtSalary,
   layout, home, jobList, jobDetail, register, login, profile, seekerDashboard, employerDashboard,
   applicants, newJob, pledgePage, employersPage, adminDashboard, staticPage, errorPage,

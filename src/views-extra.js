@@ -81,7 +81,7 @@ function talent(ctx, { verified, q, people }) {
     ${!verified ? html`<p class="flash flash-info">${t('talent_verify')}</p>` : html`
     <form class="search" method="get" action="/employer/talent" role="search">
       <div class="field grow"><label for="q">${t('skills')}</label><input id="q" name="q" value="${q.q || ''}" type="search"></div>
-      <div class="field"><label for="country">${t('country')}</label>${v.countrySelect(ctx, 'country', q.country, { anyLabel: t('search_any_country') })}</div>
+      ${v.singleCountry() ? '' : html`<div class="field"><label for="country">${t('country')}</label>${v.countrySelect(ctx, 'country', q.country, { anyLabel: t('search_any_country') })}</div>`}
       <div class="field"><label for="min">${t('min_years')}</label><input id="min" name="min" type="number" min="0" max="60" value="${q.min || ''}"></div>
       <div class="field"><button class="btn">${t('search_btn2')}</button></div>
     </form>
