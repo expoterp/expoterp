@@ -1,0 +1,9 @@
+{
+  "name": "Ex-khibra",
+  "short_name": "Ex-khibra",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbfaf7",
+  "theme_color": "#0b5d5b",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
