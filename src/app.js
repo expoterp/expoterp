@@ -9,8 +9,14 @@ const pages = require('./pages');
 const { tx } = require('./db');
 const { translator, COUNTRIES, WORK_TYPES } = require('./i18n');
 const { detectAgeRestriction } = require('./ageFilter');
+const { cleanQuery, jobWhere } = require('./search');
+const { sendMail } = require('./mailer');
+const { registerExtraRoutes } = require('./routes-extra');
 
-const FLASH = { applied: ['ok', 'apply_sent'], saved: ['ok', 'saved_ok'], reported: ['ok', 'report_thanks'], posted: ['ok', 'saved_ok'] };
+const FLASH = {
+  applied: ['ok', 'apply_sent'], saved: ['ok', 'saved_ok'], reported: ['ok', 'report_thanks'], posted: ['ok', 'saved_ok'],
+  alert: ['ok', 'alert_created'], reset: ['ok', 'reset_done'], deleted: ['ok', 'deleted'], paid: ['ok', 'pay_ok'], payfail: ['error', 'pay_fail'],
+};
 const APP_STATUSES = ['submitted', 'viewed', 'shortlisted', 'interview', 'offer', 'rejected', 'hired'];
 
 function parseCookies(header) {
@@ -81,7 +87,7 @@ function createApp(db) {
 
   // CSRF check on every POST.
   app.use((req, res, next) => {
-    if (req.method !== 'POST') return next();
+    if (req.method !== 'POST' || req.path.startsWith('/webhooks/')) return next();
     if (!auth.csrfValid(req.csrfKey, req.body?._csrf)) {
       return res.status(403).send(views.errorPage(req.ctx, { status: 403, message: req.ctx.t('error') }).toString());
     }
@@ -110,20 +116,7 @@ function createApp(db) {
   });
 
   function searchJobs(q, page) {
-    const where = ["j.status = 'open'", "(j.expires_at IS NULL OR j.expires_at > datetime('now'))"];
-    const params = [];
-    if (q.q) {
-      const terms = q.q.split(/\s+/).filter(Boolean).slice(0, 6);
-      for (const term of terms) {
-        where.push("(j.title LIKE ? ESCAPE '\\' OR j.description LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\' OR j.external_company LIKE ? ESCAPE '\\')");
-        const like = `%${term.replace(/[\\%_]/g, (m) => '\\' + m)}%`;
-        params.push(like, like, like, like);
-      }
-    }
-    if (q.country) { where.push('j.country = ?'); params.push(q.country); }
-    if (q.type) { where.push('j.work_type = ?'); params.push(q.type); }
-    if (q.remote) where.push('j.remote = 1');
-    const sqlWhere = 'WHERE ' + where.join(' AND ');
+    const { sql: sqlWhere, params } = jobWhere(q);
     const total = db.prepare(`SELECT COUNT(*) n FROM jobs j LEFT JOIN companies c ON c.id = j.company_id ${sqlWhere}`).get(...params).n;
     const jobs = db.prepare(`${JOB_SELECT} ${sqlWhere} ORDER BY is_featured DESC, (j.source = 'direct') DESC, j.created_at DESC LIMIT ? OFFSET ?`)
       .all(...params, config.pageSize, (page - 1) * config.pageSize);
@@ -141,21 +134,16 @@ function createApp(db) {
   });
 
   app.get('/jobs', (req, res) => {
-    const q = {
-      q: str(req.query.q, 100),
-      country: COUNTRIES.includes(req.query.country) || req.query.country === 'WW' ? req.query.country : '',
-      type: WORK_TYPES.includes(req.query.type) ? req.query.type : '',
-      remote: req.query.remote === '1' ? '1' : '',
-    };
+    const q = cleanQuery(req.query);
     const page = int(req.query.page, 1, 1000) || 1;
     const r = searchJobs(q, page);
-    const cleanQ = Object.fromEntries(Object.entries(q).filter(([, v]) => v));
-    send(res, views.jobList(req.ctx, { ...r, page, q: cleanQ }));
+    send(res, views.jobList(req.ctx, { ...r, page, q }));
   });
 
   app.get('/jobs/:id', (req, res, next) => {
     const job = getJob(int(req.params.id));
     if (!job || job.status === 'removed') return next();
+    if (!/bot|crawl|spider|slurp/i.test(req.get('user-agent') || '')) db.prepare('UPDATE jobs SET view_count = view_count + 1 WHERE id = ?').run(job.id);
     const uid = req.user?.id;
     const applied = uid && db.prepare('SELECT 1 FROM applications WHERE job_id=? AND seeker_id=?').get(job.id, uid);
     const saved = uid && db.prepare('SELECT 1 FROM saved_jobs WHERE job_id=? AND user_id=?').get(job.id, uid);
@@ -165,7 +153,11 @@ function createApp(db) {
   app.post('/jobs/:id/apply', requireRole('seeker'), (req, res, next) => {
     const job = getJob(int(req.params.id));
     if (!job || job.status !== 'open' || job.source !== 'direct') return next();
-    db.prepare('INSERT OR IGNORE INTO applications (job_id, seeker_id, cover_note) VALUES (?, ?, ?)').run(job.id, req.user.id, str(req.body.cover_note, 3000));
+    const r = db.prepare('INSERT OR IGNORE INTO applications (job_id, seeker_id, cover_note) VALUES (?, ?, ?)').run(job.id, req.user.id, str(req.body.cover_note, 3000));
+    if (r.changes) {
+      const owner = db.prepare('SELECT u.email, u.lang FROM companies c JOIN users u ON u.id = c.owner_id WHERE c.id = ?').get(job.company_id);
+      if (owner) sendMail('new_application', { to: owner.email, lang: owner.lang, vars: { name: req.user.name, job: job.title, link: `${config.baseUrl}/employer/jobs/${job.id}/applicants` } });
+    }
     res.redirect(`/jobs/${job.id}?ok=applied`);
   });
 
@@ -190,6 +182,7 @@ function createApp(db) {
   app.get('/lang/:code', (req, res) => {
     const lang = config.languages.includes(req.params.code) ? req.params.code : 'en';
     res.append('Set-Cookie', `lang=${lang}; Max-Age=31536000; Path=/; SameSite=Lax${config.isProd ? '; Secure' : ''}`);
+    if (req.user) db.prepare('UPDATE users SET lang = ? WHERE id = ?').run(lang, req.user.id);
     const next = typeof req.query.next === 'string' && /^\/[^/\\]/.test(req.query.next) ? req.query.next : '/';
     res.redirect(next);
   });
@@ -222,7 +215,7 @@ function createApp(db) {
     if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(values.email)) return fail(t('email_taken'));
 
     const userId = tx(db, () => {
-      const r = db.prepare('INSERT INTO users (email, password_hash, role, name) VALUES (?, ?, ?, ?)').run(values.email, auth.hashPassword(password), values.role, values.name);
+      const r = db.prepare('INSERT INTO users (email, password_hash, role, name, lang) VALUES (?, ?, ?, ?, ?)').run(values.email, auth.hashPassword(password), values.role, values.name, req.ctx.lang);
       const id = Number(r.lastInsertRowid);
       if (values.role === 'seeker') db.prepare('INSERT INTO seeker_profiles (user_id) VALUES (?)').run(id);
       else db.prepare('INSERT INTO companies (owner_id, name) VALUES (?, ?)').run(id, values.company);
@@ -341,9 +334,14 @@ function createApp(db) {
 
   app.post('/employer/applications/:id/status', requireRole('employer'), (req, res, next) => {
     const company = companyFor(req.user.id);
-    const appRow = db.prepare('SELECT a.id, a.job_id FROM applications a JOIN jobs j ON j.id = a.job_id WHERE a.id = ? AND j.company_id = ?').get(int(req.params.id), company.id);
+    const appRow = db.prepare('SELECT a.id, a.job_id, a.status FROM applications a JOIN jobs j ON j.id = a.job_id WHERE a.id = ? AND j.company_id = ?').get(int(req.params.id), company.id);
     if (!appRow || !APP_STATUSES.includes(req.body.status)) return next();
-    db.prepare("UPDATE applications SET status=?, updated_at=datetime('now') WHERE id=?").run(req.body.status, appRow.id);
+    const changed = db.prepare("UPDATE applications SET status=?, updated_at=datetime('now') WHERE id=? AND status <> ?").run(req.body.status, appRow.id, req.body.status);
+    if (changed.changes && req.body.status !== 'viewed') {
+      const info = db.prepare('SELECT u.email, u.lang, j.title FROM applications a JOIN users u ON u.id = a.seeker_id JOIN jobs j ON j.id = a.job_id WHERE a.id = ?').get(appRow.id);
+      const tr = translator(info.lang);
+      sendMail('status_change', { to: info.email, lang: info.lang, vars: { job: info.title, company: company.name, status: tr('st_' + req.body.status), link: `${config.baseUrl}/dashboard` } });
+    }
     res.redirect(`/employer/jobs/${appRow.job_id}/applicants`);
   });
 
@@ -358,7 +356,9 @@ function createApp(db) {
   app.get('/admin', requireRole('admin'), (req, res) => {
     const reports = db.prepare('SELECT r.*, j.title FROM reports r JOIN jobs j ON j.id = r.job_id WHERE r.resolved = 0 ORDER BY r.created_at DESC LIMIT 200').all();
     const runs = db.prepare('SELECT * FROM ingest_log ORDER BY id DESC LIMIT 20').all();
-    send(res, views.adminDashboard(req.ctx, { stats: stats(), reports, runs }));
+    const pending = db.prepare(`SELECT c.*, u.email FROM companies c JOIN users u ON u.id = c.owner_id
+      WHERE c.verified = 0 ORDER BY c.id DESC LIMIT 100`).all();
+    send(res, views.adminDashboard(req.ctx, { stats: stats(), reports, runs, pending }));
   });
   app.post('/admin/reports/:id/resolve', requireRole('admin'), (req, res) => {
     db.prepare('UPDATE reports SET resolved = 1 WHERE id = ?').run(int(req.params.id));
@@ -374,6 +374,8 @@ function createApp(db) {
     db.prepare("UPDATE jobs SET featured_until = datetime('now', '+30 days') WHERE id = ?").run(int(req.params.id));
     res.redirect(`/jobs/${int(req.params.id)}`);
   });
+
+  registerExtraRoutes(app, db, { send, requireRole, str, int, companyFor, JOB_SELECT });
 
   // ---------- SEO & health ----------
   app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nDisallow: /employer/\nDisallow: /admin\nDisallow: /dashboard\nSitemap: ${config.baseUrl}/sitemap.xml\n`));

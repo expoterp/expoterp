@@ -103,6 +103,37 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL,
+  used INTEGER DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS job_alerts (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  query_json TEXT NOT NULL,
+  unsubscribe_token TEXT NOT NULL UNIQUE,
+  last_sent_at TEXT NOT NULL DEFAULT (datetime('now')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (user_id, query_json)
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id INTEGER PRIMARY KEY,
+  company_id INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  job_id INTEGER REFERENCES jobs(id) ON DELETE SET NULL,
+  product TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  reference TEXT NOT NULL UNIQUE,
+  amount INTEGER NOT NULL,           -- in the currency's smallest unit (e.g. kobo, cents)
+  currency TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','failed')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  paid_at TEXT
+);
+
 CREATE TABLE IF NOT EXISTS ingest_log (
   id INTEGER PRIMARY KEY,
   source TEXT NOT NULL,
@@ -115,7 +146,18 @@ function openDb(file) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec(SCHEMA);
+  migrate(db);
   return db;
+}
+
+/** Add columns introduced after the first release (SQLite has no ADD COLUMN IF NOT EXISTS). */
+function migrate(db) {
+  const addColumn = (table, column, ddl) => {
+    const cols = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+    if (!cols.includes(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddl}`);
+  };
+  addColumn('users', 'lang', "TEXT DEFAULT 'en'");
+  addColumn('jobs', 'view_count', 'INTEGER DEFAULT 0');
 }
 
 /** Run fn inside a transaction. */

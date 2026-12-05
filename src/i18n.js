@@ -140,6 +140,9 @@ const STRINGS = {
   },
 };
 
+const EXTRA = require('./i18n-extra');
+for (const l of Object.keys(EXTRA)) Object.assign(STRINGS[l], EXTRA[l]);
+
 // ISO 3166-1 alpha-2 codes. Names are rendered per language with Intl.DisplayNames.
 const AFRICA = 'DZ AO BJ BW BF BI CV CM CF TD KM CD CG CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW'.split(' ');
 const MIDDLE_EAST = 'AE BH IQ JO KW LB OM PS QA SA SY TR YE'.split(' ');

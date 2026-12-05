@@ -14,7 +14,13 @@ EverAble is a job platform for experienced professionals, aimed first at people 
 | Employers | Free account, must sign the **Age-Inclusive Pledge** before posting, post jobs (blocked automatically if they contain age limits or age-biased wording), view applicants, move them through stages, close jobs, "Age-Inclusive Employer" badge |
 | Age filter | Detects age caps, age ranges and coded wording ("young and dynamic") in **English, French and Arabic**, including Arabic-Indic digits. Minimum legal working age ("18+") is allowed. See `src/ageFilter.js` |
 | Job feeds | Importer for free feeds (Remotive, Jobicy, optional Adzuna for South Africa) that drops age-restricted listings. Imported jobs link to the original source |
-| Moderation | Anyone can report a listing. Admins see reports, remove jobs, feature jobs for 30 days, and view the import log |
+| Moderation | Anyone can report a listing. Admins see reports, remove jobs, feature jobs for 30 days, verify companies, and view the import log |
+| Email | Password reset, new-applicant emails to employers, status-change emails to seekers, daily job-alert digests with one-click unsubscribe. Providers: Resend or Brevo, or console logging in development (`src/mailer.js`) |
+| Job alerts | Seekers save any search as an alert (up to 10) and get new matches by email (`npm run alerts`) |
+| Talent search | Verified employers can search seekers who opted in, by skills, country and minimum years of experience |
+| Payments | Paystack checkout for "feature this job for 30 days". Signature-checked webhook, amount and currency verification, and a payment can never be applied twice (`src/payments.js`) |
+| Privacy rights | Seekers and employers can download all their data (JSON) and permanently delete their account |
+| Employer insight | Job view counts on the employer dashboard (no third-party tracking) |
 | Languages | English, Arabic (full right-to-left layout), French |
 | Accessibility for 40+ | 18px base text, three text sizes, high-contrast mode, 48px touch targets, keyboard focus outlines, skip link, works without JavaScript |
 | SEO | schema.org `JobPosting` data on direct jobs (eligible for Google's job search features), `sitemap.xml`, `robots.txt` |
@@ -29,13 +35,19 @@ Requires Node.js 22.13 or newer. The database is SQLite, built into Node, so not
 npm install
 ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='choose-a-long-password' npm run seed -- --demo
 npm start                # http://localhost:3000
-npm test                 # 36 automated tests
+npm test                 # 43 automated tests
+npm run alerts           # send job-alert emails (printed to console in development)
+npm run backup           # back up the database
 npm run ingest           # pull jobs from the free feeds (needs internet)
 ```
 
 Demo logins (local only): `employer1@demo.local` or `seeker@demo.local`, password `demo-password-123`. All demo companies are labelled "(fictional)".
 
 ## Deploy
+
+**Full guide: [deploy/DEPLOY.md](deploy/DEPLOY.md)**. It covers one server with automatic HTTPS, scheduled feeds, alerts and backups, plus email and payment setup and a launch checklist.
+
+Minimal container run:
 
 1. Copy `.env.example` to `.env` and set `SESSION_SECRET` (`openssl rand -hex 32`), `BASE_URL` and `NODE_ENV=production`.
 2. Build and run the container on any host with a persistent disk:
@@ -60,13 +72,21 @@ src/
   ageFilter.js     age-restriction detector (EN/FR/AR)
   i18n.js          UI strings and country list
   auth.js          passwords, sessions, CSRF, rate limiting
+  routes-extra.js  password reset, account, alerts, talent search, payments
+  mailer.js        email templates (EN/AR/FR) and providers
+  payments.js      Paystack checkout, verification, webhook
+  alerts.js        job-alert digest
+  search.js        shared job search query
   db.js            SQLite schema
   pages.js         About / Privacy (DRAFT) / Terms (DRAFT)
   ingest/          free job-feed connectors and importer
 public/            CSS, ~2 KB JS, icon, PWA manifest
 scripts/seed.js    admin account and optional demo data
 test/              node:test suites
+deploy/            docker-compose (app + HTTPS + scheduler), Caddyfile, DEPLOY.md
 docs/BUSINESS.md   name, monetization, legal checklist, roadmap
+docs/brand/        logo files and brand guide
+docs/pitch/        investor deck
 ```
 
 ## Known limits
@@ -76,5 +96,6 @@ docs/BUSINESS.md   name, monetization, legal checklist, roadmap
 - **Free feeds are mostly remote and global roles.** There is no free, legal, comprehensive feed of on-site jobs in Africa and the Middle East. Regional volume has to come from employers posting directly, plus partnerships. Do not scrape LinkedIn, Indeed, Bayt and similar sites; their terms forbid it.
 - **Arabic and French text** was written by an AI and needs review by native speakers.
 - **Privacy Policy and Terms are drafts.** A lawyer must review them before launch.
-- **Not built yet:** password reset by email (needs an email provider), CV upload, payments, employer verification workflow, email alerts. See the roadmap.
+- **Not built yet:** CV upload, WhatsApp alerts, subscription plans, automatic employer verification against business registries. See the roadmap.
+- **Live email and payment delivery are untested** because they need your accounts. Both are tested with simulated providers and signed webhooks.
 - **SQLite** comfortably handles a single server at early-stage traffic. Moving to PostgreSQL is a later step if needed.

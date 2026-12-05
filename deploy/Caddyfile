@@ -1,0 +1,7 @@
+# Caddy obtains and renews free HTTPS certificates (Let's Encrypt) automatically.
+{$DOMAIN}, www.{$DOMAIN} {
+	encode zstd gzip
+	@www host www.{$DOMAIN}
+	redir @www https://{$DOMAIN}{uri} permanent
+	reverse_proxy app:3000
+}

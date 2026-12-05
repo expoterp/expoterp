@@ -12,8 +12,10 @@
     "start": "node --disable-warning=ExperimentalWarning src/server.js",
     "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
     "seed": "node --disable-warning=ExperimentalWarning scripts/seed.js",
+    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",
+    "alerts": "node --disable-warning=ExperimentalWarning scripts/send-alerts.js",
     "ingest": "node --disable-warning=ExperimentalWarning src/ingest/run.js",
-    "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.js\""
+    "test": "NODE_ENV=test node --disable-warning=ExperimentalWarning --test \"test/**/*.test.js\""
   },
   "license": "UNLICENSED",
   "dependencies": {

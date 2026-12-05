@@ -74,7 +74,8 @@ ${head || ''}
       ${user ? html`
         <a href="/dashboard">${t('nav_dashboard')}</a>
         ${user.role === 'seeker' ? html`<a href="/profile">${t('nav_profile')}</a>` : ''}
-        ${user.role === 'employer' ? html`<a class="btn btn-small" href="/employer/jobs/new">${t('nav_post')}</a>` : ''}
+        ${user.role === 'employer' ? html`<a href="/employer/talent">${t('talent_t')}</a><a class="btn btn-small" href="/employer/jobs/new">${t('nav_post')}</a>` : ''}
+        <a href="/account">${t('nav_account')}</a>
         ${user.role === 'admin' ? html`<a href="/admin">${t('admin')}</a>` : ''}
         <form method="post" action="/logout" class="inline">${csrfField(ctx)}<button class="linklike">${t('nav_logout')}</button></form>
       ` : html`
@@ -191,7 +192,13 @@ function jobList(ctx, { jobs, total, page, pages, q }) {
     body: html`
     <h1>${t('nav_jobs')}</h1>
     ${searchForm(ctx, q)}
-    <p aria-live="polite"><strong>${total}</strong> ${t('results')}</p>
+    <div class="result-bar">
+      <p aria-live="polite"><strong>${total}</strong> ${t('results')}</p>
+      ${ctx.user?.role === 'seeker' ? html`<form method="post" action="/alerts" class="inline">${csrfField(ctx)}
+        ${Object.entries(q).map(([k, val]) => html`<input type="hidden" name="${k}" value="${val}">`)}
+        <button class="btn btn-secondary btn-small">🔔 ${t('alert_create')}</button></form>`
+        : !ctx.user ? html`<a class="btn btn-secondary btn-small" href="/register">🔔 ${t('alert_create')}</a>` : ''}
+    </div>
     ${jobs.length ? html`<div class="list">${jobs.map((j) => jobCard(ctx, j))}</div>` : html`<p>${t('no_results')}</p>`}
     ${pages > 1 ? html`<nav class="pager" aria-label="Pagination">
       ${page > 1 ? html`<a class="btn btn-secondary" href="${qs(page - 1)}">${t('prev')}</a>` : ''}
@@ -321,6 +328,7 @@ function login(ctx, { error, next, email }) {
       <label for="password">${t('password')}</label><input id="password" name="password" type="password" required autocomplete="current-password">
       <button class="btn">${t('login_btn')}</button>
     </form>
+    <p><a href="/forgot">${t('forgot')}</a></p>
     <p>${t('no_account')} <a href="/register">${t('nav_register')}</a></p>
     </div>`,
   });
@@ -375,15 +383,17 @@ function employerDashboard(ctx, { company, jobs }) {
     title: t('nav_dashboard'),
     body: html`
     <h1>${company.name}</h1>
+    ${company.verified ? html`<p class="badge">✓ ${t('verified')}</p>` : ''}
     ${company.pledge_signed_at ? html`<p class="badge">✓ ${t('pledge_badge')}</p>` : html`<p class="flash flash-info">${t('pledge_required')} <a href="/pledge">${t('pledge_t')}</a></p>`}
     <p><a class="btn" href="/employer/jobs/new">${t('nav_post')}</a></p>
     <h2>${t('my_jobs')}</h2>
-    ${jobs.length ? html`<table><thead><tr><th>${t('job_title')}</th><th>${t('posted')}</th><th>${t('status')}</th><th>${t('applicants')}</th><th></th></tr></thead><tbody>
+    ${jobs.length ? html`<table><thead><tr><th>${t('job_title')}</th><th>${t('posted')}</th><th>${t('status')}</th><th>${t('views')}</th><th>${t('applicants')}</th><th></th></tr></thead><tbody>
       ${jobs.map((j) => html`<tr>
         <td><a href="/jobs/${j.id}">${j.title}</a></td><td>${fmtDate(j.created_at, lang)}</td>
         <td>${j.status === 'open' ? t('open') : t('closed')}</td>
+        <td>${j.view_count || 0}</td>
         <td><a href="/employer/jobs/${j.id}/applicants">${j.applicant_count}</a></td>
-        <td>${j.status === 'open' ? html`<form method="post" action="/employer/jobs/${j.id}/close" class="inline">${csrfField(ctx)}<button class="btn btn-small btn-secondary">${t('close_job')}</button></form>` : ''}</td>
+        <td class="nowrap">${j.status === 'open' ? html`<a class="btn btn-small" href="/employer/jobs/${j.id}/feature">★ ${t('feature_btn')}</a> ` : ''}${j.status === 'open' ? html`<form method="post" action="/employer/jobs/${j.id}/close" class="inline">${csrfField(ctx)}<button class="btn btn-small btn-secondary">${t('close_job')}</button></form>` : ''}</td>
       </tr>`)}
     </tbody></table>` : html`<p>${t('none_yet')}</p>`}`,
   });
@@ -493,7 +503,7 @@ function employersPage(ctx, { stats }) {
     <p><a class="btn" href="/register?role=employer">${t('nav_register')}</a></p></div>` });
 }
 
-function adminDashboard(ctx, { stats, reports, runs }) {
+function adminDashboard(ctx, { stats, reports, runs, pending = [] }) {
   const { t, lang } = ctx;
   return layout(ctx, {
     title: t('admin'),
@@ -513,6 +523,11 @@ function adminDashboard(ctx, { stats, reports, runs }) {
         <form method="post" action="/admin/jobs/${r.job_id}/remove" class="inline">${csrfField(ctx)}<button class="btn btn-small btn-danger">${t('remove_job')}</button></form>
       </td></tr>`)}
     </tbody></table>` : html`<p>${t('none_yet')}</p>`}
+    <h2>${t('pending_companies')} (${pending.length})</h2>
+    ${pending.length ? html`<table><thead><tr><th>${t('company_name')}</th><th>${t('email')}</th><th>${t('country')}</th><th></th></tr></thead><tbody>
+      ${pending.map((c) => html`<tr><td>${c.name}</td><td>${c.email}</td><td>${countryName(c.country, lang)}</td>
+      <td><form method="post" action="/admin/companies/${c.id}/verify" class="inline">${csrfField(ctx)}<button class="btn btn-small">${t('verify_company')}</button></form></td></tr>`)}
+    </tbody></table>` : html`<p>${t('none_yet')}</p>`}
     <h2>${t('ingest_runs')}</h2>
     ${runs.length ? html`<table><thead><tr><th>Source</th><th>Fetched</th><th>Imported</th><th>Excluded (age)</th><th>Error</th><th>When</th></tr></thead><tbody>
       ${runs.map((r) => html`<tr><td>${r.source}</td><td>${r.fetched}</td><td>${r.imported}</td><td>${r.excluded_age}</td><td>${r.error || ''}</td><td>${fmtDate(r.ran_at, lang)}</td></tr>`)}
@@ -529,6 +544,7 @@ function errorPage(ctx, { status, message }) {
 }
 
 module.exports = {
+  csrfField, countrySelect, workTypeSelect, jobCard, fmtDate, fmtSalary,
   layout, home, jobList, jobDetail, register, login, profile, seekerDashboard, employerDashboard,
   applicants, newJob, pledgePage, employersPage, adminDashboard, staticPage, errorPage,
 };
