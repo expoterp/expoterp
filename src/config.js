@@ -21,7 +21,11 @@ module.exports = {
     supportEmail: process.env.SUPPORT_EMAIL || 'support@example.com',
   },
   port: Number(process.env.PORT) || 3000,
-  baseUrl: process.env.BASE_URL || 'http://localhost:3000',
+  // RENDER_EXTERNAL_URL is set automatically by Render (https://<name>.onrender.com).
+  baseUrl: process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000',
+  // Demo mode: loads fictional data at startup and shows a warning banner. For public previews
+  // on hosting where the database is not persistent. Never use with real users.
+  demoMode: process.env.DEMO_MODE === '1',
   isProd,
   dbPath: process.env.DB_PATH || path.join(__dirname, '..', 'data', 'app.db'),
   // In development a random secret is fine (sessions reset on restart).

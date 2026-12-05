@@ -18,6 +18,7 @@ module.exports = {
     feature_help: 'Featured jobs appear at the top of search results and on the home page with a gold border for 30 days.',
     pay_btn: 'Pay securely with Paystack', pay_ok: 'Payment received. Your job is now featured.', pay_fail: 'We could not confirm the payment. If you were charged, contact us with your reference.',
     pay_off: 'Online payment is not switched on yet. Contact us to feature this job.', price: 'Price', featured_until: 'Featured until',
+    demo_banner: 'Preview version: all jobs and companies are fictional and data is reset regularly. Please do not enter real personal information.',
     verify_company: 'Verify company', verified: 'Verified', pending_companies: 'Companies waiting for verification',
   },
   ar: {
@@ -37,6 +38,7 @@ module.exports = {
     feature_help: 'تظهر الوظائف المميزة في أعلى نتائج البحث وفي الصفحة الرئيسية بإطار ذهبي لمدة 30 يوماً.',
     pay_btn: 'ادفع بأمان عبر Paystack', pay_ok: 'تم استلام الدفع. وظيفتك مميزة الآن.', pay_fail: 'لم نتمكن من تأكيد الدفع. إذا خُصم المبلغ، تواصل معنا مع رقم المرجع.',
     pay_off: 'الدفع الإلكتروني غير مفعّل بعد. تواصل معنا لتمييز هذه الوظيفة.', price: 'السعر', featured_until: 'مميزة حتى',
+    demo_banner: 'نسخة تجريبية: كل الوظائف والشركات خيالية، والبيانات تُحذف بانتظام. يرجى عدم إدخال معلومات شخصية حقيقية.',
     verify_company: 'توثيق الشركة', verified: 'موثقة', pending_companies: 'شركات بانتظار التوثيق',
   },
   fr: {
@@ -56,6 +58,7 @@ module.exports = {
     feature_help: "Les offres à la une apparaissent en haut des résultats et sur la page d'accueil avec un cadre doré pendant 30 jours.",
     pay_btn: 'Payer en sécurité avec Paystack', pay_ok: 'Paiement reçu. Votre offre est à la une.', pay_fail: "Nous n'avons pas pu confirmer le paiement. Si vous avez été débité, contactez-nous avec votre référence.",
     pay_off: "Le paiement en ligne n'est pas encore activé. Contactez-nous pour mettre cette offre à la une.", price: 'Prix', featured_until: "À la une jusqu'au",
+    demo_banner: "Version de démonstration : toutes les offres et entreprises sont fictives et les données sont effacées régulièrement. N'entrez pas d'informations personnelles réelles.",
     verify_company: "Vérifier l'entreprise", verified: 'Vérifiée', pending_companies: 'Entreprises en attente de vérification',
   },
 };

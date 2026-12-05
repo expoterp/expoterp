@@ -378,7 +378,7 @@ function createApp(db) {
   registerExtraRoutes(app, db, { send, requireRole, str, int, companyFor, JOB_SELECT });
 
   // ---------- SEO & health ----------
-  app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nDisallow: /employer/\nDisallow: /admin\nDisallow: /dashboard\nSitemap: ${config.baseUrl}/sitemap.xml\n`));
+  app.get('/robots.txt', (req, res) => res.type('text/plain').send(config.demoMode ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nDisallow: /employer/\nDisallow: /admin\nDisallow: /dashboard\nSitemap: ${config.baseUrl}/sitemap.xml\n`));
   app.get('/sitemap.xml', (req, res) => {
     const jobs = db.prepare("SELECT id, created_at FROM jobs WHERE status='open' AND source='direct' ORDER BY id DESC LIMIT 45000").all();
     const urls = ['/', '/jobs', '/employers', '/pledge', '/about'].map((p) => `<url><loc>${config.baseUrl}${p}</loc></url>`)

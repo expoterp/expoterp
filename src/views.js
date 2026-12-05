@@ -55,6 +55,7 @@ function layout(ctx, { title, body, description, head }) {
 <title>${title ? `${title} · ${brand}` : `${brand} · ${config.brand.tagline[lang] || config.brand.tagline.en}`}</title>
 <meta name="description" content="${description || t('hero_sub')}">
 <meta name="theme-color" content="#0b5d5b">
+${config.demoMode ? raw('<meta name="robots" content="noindex, nofollow">') : ''}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css">
@@ -95,6 +96,7 @@ ${head || ''}
     </div>
   </div>
 </header>
+${config.demoMode ? html`<div class="demo-banner" role="note"><div class="wrap">${t('demo_banner')}</div></div>` : ''}
 <main id="main" class="wrap">
 ${flash(ctx)}
 ${body}
@@ -235,7 +237,7 @@ function jobDetail(ctx, { job, applied, saved }) {
   return layout(ctx, {
     title: job.title,
     description: job.description.slice(0, 155),
-    head: job.status === 'open' && isDirect ? jobPostingJsonLd(job) : '',
+    head: job.status === 'open' && isDirect && !config.demoMode ? jobPostingJsonLd(job) : '',
     body: html`
     <article class="job-detail">
       <p><a href="/jobs">← ${t('nav_jobs')}</a></p>

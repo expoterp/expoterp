@@ -1,5 +1,22 @@
 # Deploying EverAble
 
+## Fastest: free public preview on Render (about 15 minutes, no domain, no server)
+
+For showing the product to investors, partners and testers. **Not for real users:** on the free plan the database is wiped whenever the service restarts or redeploys, so the app runs in demo mode with fictional data. A banner on every page warns visitors, and search engines are told not to index it.
+
+1. Sign up at render.com with your GitHub account, and allow Render to access the `expoterp/expoterp` repository.
+2. In Render, choose **New → Blueprint**, pick the repository and the branch that contains `render.yaml`, then click **Apply**.
+3. Wait for the build (several minutes). Your site is at `https://everable.onrender.com`, or a similar name if that one is taken.
+4. The admin password is in Render → your service → **Environment** (`ADMIN_PASSWORD`). Log in as `admin@everable.demo`.
+
+Demo logins for visitors: `seeker@demo.local` and `employer1@demo.local`, password `demo-password-123`.
+
+Free instances sleep when idle, so the first visit after a quiet period takes some seconds to load. Render's free-tier terms change, so check their pricing page.
+
+**To move to real users on Render:** switch the instance to a paid plan, uncomment the `disk` block in `render.yaml`, set `DEMO_MODE` to `0`, and set `BASE_URL` to your own domain once you have one. Everything else in this guide (email, payments, legal) still applies.
+
+## Full setup: your own server
+
 One small Linux server runs everything: the app, automatic HTTPS (Caddy with free Let's Encrypt certificates), and a scheduler that imports job feeds, sends job alerts and backs up the database every 12 hours.
 
 **What was tested before release:** the app container starts, serves pages, passes its health check, runs as a non-root user and writes backups. The compose file and Caddy configuration pass validation. **Not tested:** a real domain with a real HTTPS certificate, live email delivery and live Paystack payments. Those need your accounts, so test them in the order below.

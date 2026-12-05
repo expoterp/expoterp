@@ -1,0 +1,29 @@
+# Render Blueprint: one-click preview deployment.
+# Render dashboard -> New -> Blueprint -> pick this repository and branch -> Apply.
+# Plan "free": no credit card needed (per Render's docs at the time of writing; verify), sleeps when idle,
+# and the database file is NOT persistent, so DEMO_MODE reloads fictional data on each start.
+# For real users: change plan to a paid instance, add the disk block below, and set DEMO_MODE to "0".
+services:
+  - type: web
+    name: everable
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@everable.demo
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: DB_PATH
+        value: /app/data/app.db
+    # Persistent storage (paid instances only, verify):
+    # disk:
+    #   name: everable-data
+    #   mountPath: /app/data
+    #   sizeGB: 1

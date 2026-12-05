@@ -45,6 +45,8 @@ Demo logins (local only): `employer1@demo.local` or `seeker@demo.local`, passwor
 
 ## Deploy
 
+**Quick public preview:** one-click Render Blueprint (`render.yaml`), running in demo mode with fictional data. See the top of [deploy/DEPLOY.md](deploy/DEPLOY.md).
+
 **Full guide: [deploy/DEPLOY.md](deploy/DEPLOY.md)**. It covers one server with automatic HTTPS, scheduled feeds, alerts and backups, plus email and payment setup and a launch checklist.
 
 Minimal container run:
